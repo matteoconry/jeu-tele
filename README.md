@@ -72,6 +72,11 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   change de règle : duel classique, faux signaux (FOU, JEU, FEUILLE…), la lanterne verte, nuit d'orage (les éclairs ne comptent
   pas), les bouteilles (5 cibles, tir dans le vide = arme enrayée). Premier à 5. Seul, contre le robot. Fichier
   `jeux/cowboys/cowboys.js` (hooks `COWBOY_IA`, `COWBOY_POINTS`, `COWBOY_MODE`, `COWBOY_DEBUG`).
+- **Guerre des Châteaux** (1 ou 2 joueurs) : duel médiéval sur une route entre deux châteaux. L'or rentre tout seul ; sur
+  le téléphone on envoie soldats, archers, piquiers (forts contre la cavalerie), chevaliers, catapultes (font mal aux murs) et
+  champions, on améliore sa tour (qui tire seule) et sa mine d'or, et on se défend avec la pluie de flèches, l'huile bouillante
+  et la réparation. Assaut final après 4 min (or ×2). Seul, contre le robot. Fichier `jeux/chateaux/chateaux.js`
+  (hooks `CHATEAUX_IA`, `CHATEAUX_OR`, `CHATEAUX_PV`, `CHATEAUX_DEBUG`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
