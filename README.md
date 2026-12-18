@@ -41,6 +41,12 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   (fils, interrupteurs, code, cadran). Le démineur agit depuis son téléphone et voit seul l'étiquette cachée (numéro de série,
   piles) ; les autres ont le manuel secret à onglets sur leur téléphone. Il faut se parler ! 3 erreurs ou la fin du temps = BOUM.
   Facile, Normal ou Difficile ; le rôle de démineur tourne à chaque bombe. Fichier `jeux/desamorcage/desamorcage.js`.
+- **Cuisine à deux** (2 joueurs, en équipe) : les commandes s'accrochent en haut de la télé, et chaque téléphone ne montre que
+  sa réserve (6 ingrédients sur 12) : il faut se parler pour remplir les assiettes à temps. On touche un ingrédient pour l'envoyer
+  sur l'assiette choisie (la sienne ou celle de l'autre, bouton 🍽), 🛎 sert, 🗑 vide. Une assiette servie doit correspondre
+  exactement à une commande (sinon −3 €), un client qui attend trop s'en va (−5 €). Trois services : le midi (plats à 2
+  ingrédients), le soir (plus de monde, clients VIP qui paient double) et la carte secrète (chacun ne connaît que la moitié des
+  recettes, sur son téléphone). 1 à 3 étoiles par service, record gardé sur la télé. Fichier `jeux/cuisine/cuisine.js`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
