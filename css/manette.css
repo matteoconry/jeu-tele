@@ -157,3 +157,24 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   background: #fff6ec; color: #2b1640; -webkit-user-select: text; user-select: text; outline: none; box-sizing: border-box; }
 .saisie input:focus { border-color: var(--couleur); }
 .saisie input:disabled { opacity: .7; }
+
+/* Clavier compact (désamorçage : code, interrupteurs, fils) */
+.perso-boutons.clavier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.perso-boutons.clavier .perso-bouton { min-height: 11vh; font-size: 26px; padding: 10px; }
+.perso-boutons.clavier .perso-bouton.large { grid-column: span 3; }
+
+/* Manuel à onglets (désamorçage) */
+.manuel { width: 100%; max-width: 520px; text-align: left; }
+.manuel-onglets { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: -16px; padding: 8px 0; background: inherit; z-index: 2; }
+.manuel-onglet { flex: 1 1 auto; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; font-weight: 700; }
+.manuel-onglet.ouvert { background: #ffc857; color: #1b1b2f; }
+.manuel-page { background: #f6efdc; color: #2b2418; border-radius: 14px; padding: 14px 16px; margin-top: 6px; font-size: 17px; line-height: 1.4;
+  box-shadow: 0 6px 0 rgba(0,0,0,.3); }
+.manuel-page h3 { margin: 0 0 8px; font-size: 22px; }
+.manuel-page p { margin: 8px 0; }
+.manuel-page ol, .manuel-page ul { margin: 8px 0; padding-left: 24px; }
+.manuel-page li { margin: 5px 0; }
+.manuel-page .manuel-note { background: rgba(230,57,70,.12); border-left: 4px solid #e63946; padding: 6px 10px; border-radius: 6px; font-size: 15px; }
+.manuel-page table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 16px; text-align: center; }
+.manuel-page th, .manuel-page td { border: 1px solid rgba(43,36,24,.3); padding: 6px 4px; }
+.manuel-page tr:first-child th { background: rgba(43,36,24,.12); }

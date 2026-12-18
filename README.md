@@ -37,6 +37,10 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Quatre d'affilée** (2 joueurs) : duel de jetons sur un plateau de 7 colonnes × 6 rangées. Chacun son tour, on déplace son
   jeton avec ◀ ▶ sur le téléphone et on le lâche avec ⬇ ; le premier qui en aligne 4 (ligne, colonne ou diagonale) gagne la manche.
   Le perdant commence la suivante, le score des manches reste affiché. Fichier `jeux/quatre/quatre.js`.
+- **Désamorçage** (2 à 4 joueurs, en équipe) : une bombe s'affiche sur la télé avec un compte à rebours et 3 à 6 modules
+  (fils, interrupteurs, code, cadran). Le démineur agit depuis son téléphone et voit seul l'étiquette cachée (numéro de série,
+  piles) ; les autres ont le manuel secret à onglets sur leur téléphone. Il faut se parler ! 3 erreurs ou la fin du temps = BOUM.
+  Facile, Normal ou Difficile ; le rôle de démineur tourne à chaque bombe. Fichier `jeux/desamorcage/desamorcage.js`.
 - **Enquête** (2 à 4 joueurs, en équipe) : un meurtre dans un manoir, un train de nuit, un théâtre, un hôtel bloqué par la neige
   ou un musée. Chaque joueur reçoit des indices SECRETS sur son téléphone (constatations sur la scène du crime, témoignages,
   traces, empreintes). Personne ne peut trouver seul : il faut se parler, ou toucher un indice pour l'afficher sur la télé.
