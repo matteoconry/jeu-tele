@@ -58,6 +58,10 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   représente sa moitié de table : on glisse le doigt et la raquette suit (position envoyée à chaque mouvement, sans attente).
   Frappes avec élan, rebonds sur les bandes et les coins arrondis, traînée, étincelles, secousses, vibrations et sons.
   Premier à 7 buts, revanche depuis le téléphone. Fichier `jeux/hockey/hockey.js` ; pavé du téléphone : `afficherPalet` dans `js/manette.js`.
+- **Bataille de serpents** (2 joueurs) : deux serpents néon dans une arène sur la télé. Croix du téléphone pour tourner,
+  ⚡ maintenu pour le turbo, 💣 pour poser une mine derrière soi. Mur, corps ou mine = manche perdue ; les serpents
+  grandissent tout seuls et la zone se referme après 26 s. Bonus : turbo plein, fantôme (traverse les corps), gel de
+  l'adversaire, +3 mines. Premier à 5 manches. Fichier `jeux/serpents/serpents.js` (hooks `SERPENTS_IA`, `SERPENTS_BUT`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
