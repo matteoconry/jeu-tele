@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 11; // doit être égal à VERSION dans js/console.js
+  var VERSION = 12; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -169,7 +169,7 @@
     // Volant pour les jeux de course (js/volant.js).
     if (ui && ui.volant && window.Volant) { $('perso').style.background = ui.fond || ''; Volant.afficher($('perso'), ui, envoyer, vibrer); return; }
     if (window.Volant) Volant.arreter();
-    $('perso').style.justifyContent = ui && (ui.bac || ui.bascules) ? 'flex-start' : '';
+    $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
     if (ui.emoji) h += '<div class="perso-emoji">' + ui.emoji + '</div>';
@@ -204,6 +204,11 @@
         (ui.dessin.couleurs || ['#1b1b2f', '#e63946', '#fb8500', '#ffd166', '#06d6a0', '#118ab2', '#8338ec', '#ff70a6', '#8d5524', '#ffffff']).map(function (c) {
           return '<button class="pastille-c" data-c="' + c + '" style="background:' + c + '"></button>';
         }).join('') + '<button class="outil" data-o="gros">●</button><button class="outil" data-o="annuler">↶</button><button class="outil" data-o="effacer">🗑</button></div>';
+    }
+    // Réponse écrite : envoyée comme un choix {id:'ok', texte}.
+    if (ui.saisie) {
+      h += '<div class="saisie"><input maxlength="' + (ui.saisie.max || 60) + '" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="' +
+        echapper(ui.saisie.indice || 'Ta réponse…') + '"><button class="perso-bouton saisie-ok" disabled>' + echapper(ui.saisie.bouton || 'Envoyer') + '</button></div>';
     }
     if (ui.boutons && ui.boutons.length) {
       h += '<div class="perso-boutons ' + (ui.disposition || 'colonne') + '">';
@@ -253,8 +258,22 @@
     }
     majSelection();
 
+    if (ui.saisie) {
+      var champ = $('perso').querySelector('.saisie input'), ok = $('perso').querySelector('.saisie-ok'), envoye = false;
+      var valider = function () {
+        var v = champ.value.trim();
+        if (!v || envoye) return;
+        envoye = true;
+        envoyer({ t: 'choix', id: 'ok', cle: ui.cle, sel: [], texte: v.slice(0, ui.saisie.max || 60) });
+        vibrer(30); champ.blur(); champ.disabled = true; ok.disabled = true; ok.textContent = '✅ Envoyé';
+      };
+      champ.addEventListener('input', function () { ok.disabled = !champ.value.trim(); });
+      champ.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); valider(); } });
+      ok.addEventListener('click', valider);
+    }
     $('perso').querySelectorAll('.perso-bouton').forEach(function (el) {
       var id = el.getAttribute('data-id');
+      if (el.classList.contains('saisie-ok')) return;
       if (ui.mode === 'manette') {
         el.setAttribute('data-b', id);
         brancherBouton(el);
