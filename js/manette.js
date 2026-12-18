@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 12; // doit être égal à VERSION dans js/console.js
+  var VERSION = 13; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -221,6 +221,8 @@
       h += '</div>';
     }
     $('perso').innerHTML = h;
+    // Écran plus haut que le téléphone : on l'aligne en haut, sinon le début serait coupé (et impossible à faire défiler).
+    if ($('perso').scrollHeight > $('perso').clientHeight + 2) $('perso').style.justifyContent = 'flex-start';
     $('perso').style.background = ui.fond || '';
     if (ui.vibrer) vibrer(ui.vibrer);
 
