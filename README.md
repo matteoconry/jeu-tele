@@ -34,6 +34,9 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   Le téléphone sert de volant : on le tient en paysage et on le penche pour tourner (ou boutons ◀ ▶), gaz automatique, aérofreins
   pour les virages serrés. 3 qualités d'image (Fluide pour la télé, Très belle pour un ordi en HDMI), 2 niveaux, record sauvegardé.
   Code télé : `jeux/hexgl.js` ; volant du téléphone : `js/volant.js`.
+- **Quatre d'affilée** (2 joueurs) : duel de jetons sur un plateau de 7 colonnes × 6 rangées. Chacun son tour, on déplace son
+  jeton avec ◀ ▶ sur le téléphone et on le lâche avec ⬇ ; le premier qui en aligne 4 (ligne, colonne ou diagonale) gagne la manche.
+  Le perdant commence la suivante, le score des manches reste affiché. Fichier `jeux/quatre/quatre.js`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
