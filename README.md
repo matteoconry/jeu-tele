@@ -44,6 +44,12 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   affaire (⭐⭐⭐ du premier coup). La télé explique ensuite la solution. 3 difficultés (5, 6 ou 7 suspects). Chaque affaire est tirée
   au hasard puis vérifiée (un seul coupable possible avec tous les indices, et chaque joueur est indispensable).
   Fichiers `jeux/enquete/enquete.js` (règles, télé, téléphones) et `jeux/enquete/donnees.js` (suspects, lieux, phrases, facile à enrichir).
+- **Cuisine à deux** (2 joueurs, en équipe) : les commandes s'accrochent en haut de la télé, et chaque téléphone ne montre que
+  sa réserve (6 ingrédients sur 12) : il faut se parler pour remplir les assiettes à temps. On touche un ingrédient pour l'envoyer
+  sur l'assiette choisie (la sienne ou celle de l'autre, bouton 🍽), 🛎 sert, 🗑 vide. Une assiette servie doit correspondre
+  exactement à une commande (sinon −3 €), un client qui attend trop s'en va (−5 €). Trois services : le midi (plats à 2
+  ingrédients), le soir (plus de monde, clients VIP qui paient double) et la carte secrète (chacun ne connaît que la moitié des
+  recettes, sur son téléphone). 1 à 3 étoiles par service, record gardé sur la télé. Fichier `jeux/cuisine/cuisine.js`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
