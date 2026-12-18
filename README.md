@@ -37,6 +37,13 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Quatre d'affilée** (2 joueurs) : duel de jetons sur un plateau de 7 colonnes × 6 rangées. Chacun son tour, on déplace son
   jeton avec ◀ ▶ sur le téléphone et on le lâche avec ⬇ ; le premier qui en aligne 4 (ligne, colonne ou diagonale) gagne la manche.
   Le perdant commence la suivante, le score des manches reste affiché. Fichier `jeux/quatre/quatre.js`.
+- **Enquête** (2 à 4 joueurs, en équipe) : un meurtre dans un manoir, un train de nuit, un théâtre, un hôtel bloqué par la neige
+  ou un musée. Chaque joueur reçoit des indices SECRETS sur son téléphone (constatations sur la scène du crime, témoignages,
+  traces, empreintes). Personne ne peut trouver seul : il faut se parler, ou toucher un indice pour l'afficher sur la télé.
+  On peut rayer des suspects depuis le téléphone. Pour accuser, tout le monde doit désigner la même personne ; 3 accusations par
+  affaire (⭐⭐⭐ du premier coup). La télé explique ensuite la solution. 3 difficultés (5, 6 ou 7 suspects). Chaque affaire est tirée
+  au hasard puis vérifiée (un seul coupable possible avec tous les indices, et chaque joueur est indispensable).
+  Fichiers `jeux/enquete/enquete.js` (règles, télé, téléphones) et `jeux/enquete/donnees.js` (suspects, lieux, phrases, facile à enrichir).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
