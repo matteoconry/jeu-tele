@@ -62,6 +62,11 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   ⚡ maintenu pour le turbo, 💣 pour poser une mine derrière soi. Mur, corps ou mine = manche perdue ; les serpents
   grandissent tout seuls et la zone se referme après 26 s. Bonus : turbo plein, fantôme (traverse les corps), gel de
   l'adversaire, +3 mines. Premier à 5 manches. Fichier `jeux/serpents/serpents.js` (hooks `SERPENTS_IA`, `SERPENTS_BUT`).
+- **Guerre de peinture** (2 joueurs) : chacun est une boule de peinture néon et repeint l'arène à sa couleur en 60 s,
+  y compris la peinture de l'autre. On file sur sa couleur et on rame sur celle de l'adversaire. Croix pour bouger,
+  💨 ruée (percuter l'autre le sonne et l'éclabousse à sa couleur), 💣 bombe de peinture (se recharge en peignant).
+  Bonus : rouleau géant, gel de l'adversaire, bombe pleine. Décompte animé, premier à 2 manches. Fichier
+  `jeux/peinture/peinture.js` (hooks `PEINTURE_IA`, `PEINTURE_DUREE`, `PEINTURE_BUT`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
