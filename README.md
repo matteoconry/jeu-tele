@@ -41,6 +41,13 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   (fils, interrupteurs, code, cadran). Le démineur agit depuis son téléphone et voit seul l'étiquette cachée (numéro de série,
   piles) ; les autres ont le manuel secret à onglets sur leur téléphone. Il faut se parler ! 3 erreurs ou la fin du temps = BOUM.
   Facile, Normal ou Difficile ; le rôle de démineur tourne à chaque bombe. Fichier `jeux/desamorcage/desamorcage.js`.
+- **Enquête** (2 à 4 joueurs, en équipe) : un meurtre dans un manoir, un train de nuit, un théâtre, un hôtel bloqué par la neige
+  ou un musée. Chaque joueur reçoit des indices SECRETS sur son téléphone (constatations sur la scène du crime, témoignages,
+  traces, empreintes). Personne ne peut trouver seul : il faut se parler, ou toucher un indice pour l'afficher sur la télé.
+  On peut rayer des suspects depuis le téléphone. Pour accuser, tout le monde doit désigner la même personne ; 3 accusations par
+  affaire (⭐⭐⭐ du premier coup). La télé explique ensuite la solution. 3 difficultés (5, 6 ou 7 suspects). Chaque affaire est tirée
+  au hasard puis vérifiée (un seul coupable possible avec tous les indices, et chaque joueur est indispensable).
+  Fichiers `jeux/enquete/enquete.js` (règles, télé, téléphones) et `jeux/enquete/donnees.js` (suspects, lieux, phrases, facile à enrichir).
 - **Cuisine à deux** (2 joueurs, en équipe) : les commandes s'accrochent en haut de la télé, et chaque téléphone ne montre que
   sa réserve (6 ingrédients sur 12) : il faut se parler pour remplir les assiettes à temps. On touche un ingrédient pour l'envoyer
   sur l'assiette choisie (la sienne ou celle de l'autre, bouton 🍽), 🛎 sert, 🗑 vide. Une assiette servie doit correspondre
