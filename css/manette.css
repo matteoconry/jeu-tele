@@ -146,3 +146,10 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .bascule .avis { font-size: 24px; }
 .bascule.refuse { background: rgba(230,57,70,.45); }
 .bascule.refuse .mot { text-decoration: line-through; }
+
+/* Réponse écrite (Tu me connais ?) */
+.saisie { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.saisie input { width: 100%; font: inherit; font-size: 22px; padding: 14px; border-radius: 14px; border: 3px solid transparent;
+  background: #fff6ec; color: #2b1640; -webkit-user-select: text; user-select: text; outline: none; box-sizing: border-box; }
+.saisie input:focus { border-color: var(--couleur); }
+.saisie input:disabled { opacity: .7; }
