@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 12; // doit être égal à VERSION dans js/console.js
+  var VERSION = 13; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -169,7 +169,7 @@
     // Volant pour les jeux de course (js/volant.js).
     if (ui && ui.volant && window.Volant) { $('perso').style.background = ui.fond || ''; Volant.afficher($('perso'), ui, envoyer, vibrer); return; }
     if (window.Volant) Volant.arreter();
-    $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie) ? 'flex-start' : '';
+    $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
     if (ui.emoji) h += '<div class="perso-emoji">' + ui.emoji + '</div>';
@@ -179,6 +179,8 @@
     var cartes = ui.cartes, choisies = {};
     // Petit bac : une case de saisie par catégorie (le jeu gère ses propres boutons).
     if (ui.bac) { $('perso').innerHTML = h; $('perso').style.background = ui.fond || ''; remplirBac(ui); return; }
+    // Manuel à onglets (désamorçage) : tout se lit sur place, sans aller-retour avec la télé.
+    if (ui.manuel) { $('perso').innerHTML = h + manuelHTML(ui.manuel); $('perso').style.background = ui.fond || ''; brancherManuel(); return; }
     // Liste de réponses à accepter / refuser (vote du petit bac). Touchées = refusées, envoyées dans sel.
     if (ui.bascules) {
       var groupe = null;
@@ -213,9 +215,9 @@
     if (ui.boutons && ui.boutons.length) {
       h += '<div class="perso-boutons ' + (ui.disposition || 'colonne') + '">';
       ui.boutons.forEach(function (b) {
-        h += '<button class="perso-bouton" data-id="' + echapper(b.id) + '"' + (b.desactive ? ' disabled' : '') +
+        h += '<button class="perso-bouton' + (b.large ? ' large' : '') + '" data-id="' + echapper(b.id) + '"' + (b.desactive ? ' disabled' : '') +
           (b.selMin !== undefined ? ' data-min="' + b.selMin + '"' : '') + (b.selMax !== undefined ? ' data-max="' + b.selMax + '"' : '') +
-          (b.couleur ? ' style="background:' + b.couleur + '"' : '') + '>' + echapper(b.label) +
+          (b.couleur || b.encre ? ' style="' + (b.couleur ? 'background:' + b.couleur + ';' : '') + (b.encre ? 'color:' + b.encre : '') + '"' : '') + '>' + echapper(b.label) +
           (b.sous ? '<small>' + echapper(b.sous) + '</small>' : '') + '</button>';
       });
       h += '</div>';
@@ -288,6 +290,46 @@
           });
         });
       }
+    });
+  }
+
+  // ---------- Manuel ----------
+  // ui.manuel = {sections:[{id, onglet, titre, blocs:[{p}|{note}|{liste:[…], numerotee}|{table:{entetes, lignes}}]}]}
+  // Dans les textes, **mot** s'affiche en gras. L'onglet ouvert est gardé d'un écran à l'autre.
+  var ongletManuel = null;
+  function enrichir(s) { return echapper(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function manuelHTML(m) {
+    var ids = m.sections.map(function (x) { return x.id; });
+    if (ids.indexOf(ongletManuel) === -1) ongletManuel = ids[0];
+    var h = '<div class="manuel"><div class="manuel-onglets">';
+    m.sections.forEach(function (x) {
+      h += '<button class="manuel-onglet' + (x.id === ongletManuel ? ' ouvert' : '') + '" data-s="' + echapper(x.id) + '">' + echapper(x.onglet) + '</button>';
+    });
+    h += '</div>';
+    m.sections.forEach(function (x) {
+      h += '<div class="manuel-page" data-s="' + echapper(x.id) + '"' + (x.id === ongletManuel ? '' : ' hidden') + '><h3>' + enrichir(x.titre) + '</h3>';
+      x.blocs.forEach(function (b) {
+        if (b.p) h += '<p>' + enrichir(b.p) + '</p>';
+        else if (b.note) h += '<p class="manuel-note">' + enrichir(b.note) + '</p>';
+        else if (b.liste) h += (b.numerotee ? '<ol>' : '<ul>') + b.liste.map(function (l) { return '<li>' + enrichir(l) + '</li>'; }).join('') + (b.numerotee ? '</ol>' : '</ul>');
+        else if (b.table) {
+          h += '<table><tr>' + b.table.entetes.map(function (e) { return '<th>' + enrichir(e) + '</th>'; }).join('') + '</tr>';
+          b.table.lignes.forEach(function (l) { h += '<tr>' + l.map(function (c, i) { return i ? '<td>' + enrichir(c) + '</td>' : '<th>' + enrichir(c) + '</th>'; }).join('') + '</tr>'; });
+          h += '</table>';
+        }
+      });
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  function brancherManuel() {
+    $('perso').querySelectorAll('.manuel-onglet').forEach(function (el) {
+      el.addEventListener('click', function () {
+        ongletManuel = el.getAttribute('data-s');
+        $('perso').querySelectorAll('.manuel-onglet').forEach(function (x) { x.classList.toggle('ouvert', x === el); });
+        $('perso').querySelectorAll('.manuel-page').forEach(function (x) { x.hidden = x.getAttribute('data-s') !== ongletManuel; });
+        vibrer(10);
+      });
     });
   }
 

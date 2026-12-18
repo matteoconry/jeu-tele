@@ -12,7 +12,7 @@
 var Console = (function () {
   'use strict';
   // À augmenter à chaque mise en ligne qui touche la manette : un téléphone avec une autre version se recharge tout seul.
-  var VERSION = 12;
+  var VERSION = 13;
 
   var COULEURS = ['#ff6b35', '#4ecdc4', '#ffd166', '#c77dff', '#80ed99', '#ff8fab', '#4895ef', '#e9edc9'];
   var PREFIXE = 'jeutele-mc-';
