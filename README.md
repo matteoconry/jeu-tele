@@ -67,6 +67,11 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   💨 ruée (percuter l'autre le sonne et l'éclabousse à sa couleur), 💣 bombe de peinture (se recharge en peignant).
   Bonus : rouleau géant, gel de l'adversaire, bombe pleine. Décompte animé, premier à 2 manches. Fichier
   `jeux/peinture/peinture.js` (hooks `PEINTURE_IA`, `PEINTURE_DUREE`, `PEINTURE_BUT`).
+- **Duel de cow-boys** (1 ou 2 joueurs) : deux cow-boys face à face au coucher du soleil, le téléphone est un gros bouton
+  TIRER. On dégaine au signal, tirer trop tôt fait perdre la manche. Le temps de réaction s'affiche au millième. Chaque manche
+  change de règle : duel classique, faux signaux (FOU, JEU, FEUILLE…), la lanterne verte, nuit d'orage (les éclairs ne comptent
+  pas), les bouteilles (5 cibles, tir dans le vide = arme enrayée). Premier à 5. Seul, contre le robot. Fichier
+  `jeux/cowboys/cowboys.js` (hooks `COWBOY_IA`, `COWBOY_POINTS`, `COWBOY_MODE`, `COWBOY_DEBUG`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
