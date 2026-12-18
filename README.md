@@ -54,6 +54,10 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   exactement à une commande (sinon −3 €), un client qui attend trop s'en va (−5 €). Trois services : le midi (plats à 2
   ingrédients), le soir (plus de monde, clients VIP qui paient double) et la carte secrète (chacun ne connaît que la moitié des
   recettes, sur son téléphone). 1 à 3 étoiles par service, record gardé sur la télé. Fichier `jeux/cuisine/cuisine.js`.
+- **Air Hockey Néon** (2 joueurs, ou seul contre le robot) : table néon sur la télé, chaque téléphone devient un pavé qui
+  représente sa moitié de table : on glisse le doigt et la raquette suit (position envoyée à chaque mouvement, sans attente).
+  Frappes avec élan, rebonds sur les bandes et les coins arrondis, traînée, étincelles, secousses, vibrations et sons.
+  Premier à 7 buts, revanche depuis le téléphone. Fichier `jeux/hockey/hockey.js` ; pavé du téléphone : `afficherPalet` dans `js/manette.js`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers

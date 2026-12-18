@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 14; // doit être égal à VERSION dans js/console.js
+  var VERSION = 15; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -165,10 +165,14 @@
   var persoRendu; // undefined = rien d'affiché encore
   function remplirPerso(ui) {
     if (persoRendu === ui) return; // déjà affiché (évite de casser un appui en cours)
+    if (ui && ui.palet && palet && palet.cle === ui.palet.cote + ui.palet.couleur && $('perso').querySelector('.palet-zone')) { persoRendu = ui; palet.ui = ui; return; }
     persoRendu = ui;
     // Volant pour les jeux de course (js/volant.js).
     if (ui && ui.volant && window.Volant) { $('perso').style.background = ui.fond || ''; Volant.afficher($('perso'), ui, envoyer, vibrer); return; }
     if (window.Volant) Volant.arreter();
+    // Pavé tactile (air hockey) : on garde le même pavé si seul le score change, pour ne pas couper un glissé.
+    if (ui && ui.palet) { $('perso').style.background = ui.fond || ''; afficherPalet(ui); return; }
+    palet = null;
     $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
@@ -405,6 +409,84 @@
   }
   setInterval(majBandeauBac, 250);
 
+  // ---------- Pavé du palet (air hockey) ----------
+  // ui.palet = {cote:'gauche'|'droite', couleur, aide}. Le pavé représente SA moitié de table, vue comme sur la télé :
+  // la raquette va là où est le doigt. Envoi {t:'pos', x, y} (0..1) au plus une fois par image, sans attendre.
+  var palet = null;
+  function afficherPalet(ui) {
+    var o = ui.palet;
+    palet = { cle: o.cote + o.couleur, ui: ui, x: null, y: null, envoye: '', doigt: null };
+    var p = palet;
+    $('perso').style.justifyContent = 'flex-start';
+    $('perso').innerHTML = '<div class="palet-aide">' + echapper(o.aide || 'Glisse ton doigt : ta raquette suit !') + '</div>' +
+      '<canvas class="palet-zone"></canvas>';
+    var cv = $('perso').querySelector('.palet-zone'), cx = cv.getContext('2d');
+    var r = window.devicePixelRatio || 1;
+    function taille() {
+      var w = $('perso').clientWidth - 24, h = $('perso').clientHeight - 84;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    }
+    taille();
+    function dessiner() {
+      if (palet !== p) return;
+      var W = cv.width, H = cv.height, m = 10 * r, g = o.cote === 'gauche';
+      cx.clearRect(0, 0, W, H);
+      cx.fillStyle = '#0c1630'; cx.strokeStyle = o.couleur; cx.lineWidth = 4 * r;
+      cx.beginPath(); cx.rect(m, m, W - 2 * m, H - 2 * m); cx.fill(); cx.stroke();
+      // Son but (côté de la télé où il se trouve) et la ligne du milieu
+      cx.fillStyle = o.couleur; cx.globalAlpha = 0.9;
+      var bh = (H - 2 * m) * 0.37;
+      cx.fillRect(g ? 0 : W - m * 1.6, H / 2 - bh / 2, m * 1.6, bh);
+      cx.globalAlpha = 0.35; cx.setLineDash([12 * r, 10 * r]);
+      cx.beginPath(); cx.moveTo(g ? W - m : m, m); cx.lineTo(g ? W - m : m, H - m); cx.stroke(); cx.setLineDash([]);
+      cx.globalAlpha = 0.25; cx.beginPath(); cx.arc(g ? W - m : m, H / 2, (W - 2 * m) * 0.25, 0, 7); cx.stroke();
+      cx.globalAlpha = 1;
+      if (p.x !== null) {
+        var px = m + p.x * (W - 2 * m), py = m + p.y * (H - 2 * m), rr = Math.min(W, H) * 0.09;
+        cx.fillStyle = o.couleur; cx.beginPath(); cx.arc(px, py, rr, 0, 7); cx.fill();
+        cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.arc(px, py, rr * 0.55, 0, 7); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(px, py, rr * 0.3, 0, 7); cx.fill();
+      }
+    }
+    function lire(e) {
+      var b = cv.getBoundingClientRect(), s = e;
+      if (e.touches) {
+        s = null;
+        for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === p.doigt) s = e.touches[i];
+        if (!s) { s = e.touches[0]; if (!s) return; p.doigt = s.identifier; }
+      }
+      var m = 10;
+      p.x = Math.max(0, Math.min(1, (s.clientX - b.left - m) / (b.width - 2 * m)));
+      p.y = Math.max(0, Math.min(1, (s.clientY - b.top - m) / (b.height - 2 * m)));
+      // Envoi immédiat (un message par événement tactile, limité à ~120 par seconde)
+      var now = performance.now();
+      if (!p.dernier || now - p.dernier > 8) envoyerPos(); else if (!p.attente) p.attente = setTimeout(envoyerPos, 8);
+      if (!p.rafDemande) { p.rafDemande = true; requestAnimationFrame(function () { p.rafDemande = false; dessiner(); }); }
+    }
+    function envoyerPos() {
+      clearTimeout(p.attente); p.attente = null;
+      if (palet !== p || p.x === null) return;
+      var cle = Math.round(p.x * 1000) + ',' + Math.round(p.y * 1000);
+      if (cle === p.envoye) return;
+      p.envoye = cle; p.dernier = performance.now();
+      envoyer({ t: 'pos', x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000 });
+    }
+    function debut(e) { e.preventDefault(); if (e.changedTouches) p.doigt = e.changedTouches[0].identifier; lire(e); vibrer(12); }
+    function bouge(e) { e.preventDefault(); lire(e); }
+    function fin(e) { e.preventDefault(); if (e.touches && e.touches.length) { p.doigt = e.touches[0].identifier; } }
+    cv.addEventListener('touchstart', debut, { passive: false });
+    cv.addEventListener('touchmove', bouge, { passive: false });
+    cv.addEventListener('touchend', fin, { passive: false });
+    cv.addEventListener('touchcancel', fin, { passive: false });
+    var bas = false;
+    cv.addEventListener('mousedown', function (e) { bas = true; lire(e); });
+    cv.addEventListener('mousemove', function (e) { if (bas) lire(e); });
+    window.addEventListener('mouseup', function () { bas = false; });
+    window.addEventListener('resize', function () { if (palet === p) { taille(); dessiner(); } });
+    dessiner();
+  }
+
   // Zone de dessin : chaque trait est envoyé à la télé en coordonnées 0..1.
   function brancherDessin(ui) {
     var cv = $('perso').querySelector('.perso-dessin'), cx = cv.getContext('2d');
@@ -605,6 +687,8 @@
         bandeauBac = { cle: m.cle, texte: m.texte, fin: Date.now() + (m.reste || 0) * 1000 };
         majBandeauBac();
         vibrer(200);
+      } else if (m.t === 'vibre') {
+        vibrer(m.ms || 30);
       } else if (m.t === 'pong') {
         dernierPing = performance.now() - m.ts;
         etat('Connecté · ' + Math.round(dernierPing) + ' ms');

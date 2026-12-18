@@ -178,3 +178,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .manuel-page table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 16px; text-align: center; }
 .manuel-page th, .manuel-page td { border: 1px solid rgba(43,36,24,.3); padding: 6px 4px; }
 .manuel-page tr:first-child th { background: rgba(43,36,24,.12); }
+
+/* Air hockey : pavé tactile qui représente sa moitié de table */
+.palet-aide { font-size: 16px; font-weight: 700; opacity: .85; }
+.palet-zone { display: block; touch-action: none; border-radius: 18px; }
