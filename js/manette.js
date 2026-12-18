@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 15; // doit être égal à VERSION dans js/console.js
+  var VERSION = 16; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -173,6 +173,13 @@
     // Pavé tactile (air hockey) : on garde le même pavé si seul le score change, pour ne pas couper un glissé.
     if (ui && ui.palet) { $('perso').style.background = ui.fond || ''; afficherPalet(ui); return; }
     palet = null;
+    // Fronde (mini-golf) : on garde la même zone si seul l'état « prêt » change, pour ne pas couper une visée.
+    if (ui && ui.fronde) {
+      $('perso').style.background = ui.fond || '';
+      if (fronde && fronde.couleur === ui.fronde.couleur && $('perso').querySelector('.fronde-zone')) { fronde.maj(ui); return; }
+      afficherFronde(ui); return;
+    }
+    fronde = null;
     $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
@@ -413,6 +420,116 @@
   // ui.palet = {cote:'gauche'|'droite', couleur, aide}. Le pavé représente SA moitié de table, vue comme sur la télé :
   // la raquette va là où est le doigt. Envoi {t:'pos', x, y} (0..1) au plus une fois par image, sans attendre.
   var palet = null;
+
+  // ui.fronde = {couleur, aide, pret, etat}. On tire en arrière n'importe où sur l'écran, comme une fronde :
+  // la balle part à l'opposé du doigt. Pendant la visée : {t:'vise', a, f} (angle en radians, force 0..1) ;
+  // au lâcher : {t:'tir', a, f}. Lâcher presque au point de départ annule (f = 0).
+  var fronde = null;
+  function afficherFronde(ui) {
+    var f = { couleur: ui.fronde.couleur, ui: ui, depart: null, cur: null, doigt: null, dernier: 0 };
+    fronde = f;
+    $('perso').style.justifyContent = 'flex-start';
+    $('perso').innerHTML = '<div class="palet-aide fronde-aide"></div><canvas class="palet-zone fronde-zone"></canvas>';
+    var aide = $('perso').querySelector('.fronde-aide');
+    var cv = $('perso').querySelector('.fronde-zone'), cx = cv.getContext('2d');
+    var r = window.devicePixelRatio || 1;
+    function taille() {
+      var w = $('perso').clientWidth - 24, h = $('perso').clientHeight - 84;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    }
+    taille();
+    function mesure() {
+      if (!f.depart || !f.cur) return { a: 0, f: 0 };
+      var dx = f.cur.x - f.depart.x, dy = f.cur.y - f.depart.y, d = Math.hypot(dx, dy);
+      var max = Math.min(cv.width, cv.height) / r * 0.42;
+      return { a: Math.atan2(-dy, -dx), f: Math.min(1, d / max), d: d };
+    }
+    function dessiner() {
+      if (fronde !== f) return;
+      var W = cv.width, H = cv.height, o = f.ui.fronde, pret = o.pret !== false;
+      aide.textContent = o.aide || (pret ? 'Tire en arrière et lâche !' : 'Attends que ta balle s\'arrête…');
+      cx.clearRect(0, 0, W, H);
+      var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f9e5a'); g.addColorStop(1, '#1d6b3c');
+      cx.fillStyle = g; cx.beginPath(); if (cx.roundRect) cx.roundRect(0, 0, W, H, 18 * r); else cx.rect(0, 0, W, H); cx.fill();
+      cx.fillStyle = 'rgba(255,255,255,.05)';
+      for (var y = 0; y < H; y += 60 * r) if ((y / (60 * r)) % 2) cx.fillRect(0, y, W, 30 * r);
+      var m = mesure(), bx, by;
+      if (f.depart) { bx = f.depart.x * r; by = f.depart.y * r; } else { bx = W / 2; by = H / 2; }
+      if (f.depart && m.f > 0.02) {
+        var col = m.f < 0.5 ? '#ffd166' : m.f < 0.85 ? '#ff9f43' : '#ff4d4d';
+        // Élastique vers le doigt
+        cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 5 * r; cx.setLineDash([10 * r, 8 * r]);
+        cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(f.cur.x * r, f.cur.y * r); cx.stroke(); cx.setLineDash([]);
+        // Flèche du tir, de l'autre côté
+        var L = (30 + (Math.min(W, H) / r * 0.38 - 30) * m.f) * r, ex = bx + Math.cos(m.a) * L, ey = by - Math.sin(m.a) * L;
+        cx.strokeStyle = col; cx.lineWidth = (8 + 10 * m.f) * r; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(ex, ey); cx.stroke();
+        var a2 = Math.atan2(ey - by, ex - bx), t = (18 + 14 * m.f) * r;
+        cx.fillStyle = col; cx.beginPath(); cx.moveTo(ex + Math.cos(a2) * t, ey + Math.sin(a2) * t);
+        cx.lineTo(ex + Math.cos(a2 + 2.4) * t, ey + Math.sin(a2 + 2.4) * t); cx.lineTo(ex + Math.cos(a2 - 2.4) * t, ey + Math.sin(a2 - 2.4) * t); cx.fill();
+        cx.fillStyle = '#fff'; cx.font = '700 ' + Math.round(30 * r) + 'px Fredoka, sans-serif'; cx.textAlign = 'center';
+        cx.fillText(Math.round(m.f * 100) + ' %', W / 2, 44 * r);
+      }
+      cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.arc(bx + 4 * r, by + 6 * r, 24 * r, 0, 7); cx.fill();
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(bx, by, 24 * r, 0, 7); cx.fill();
+      cx.strokeStyle = o.couleur; cx.lineWidth = 6 * r; cx.beginPath(); cx.arc(bx, by, 21 * r, 0, 7); cx.stroke();
+      if (!pret) { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.font = '700 ' + Math.round(26 * r) + 'px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.fillText('⏳ balle en mouvement', W / 2, H - 40 * r); }
+    }
+    function point(e) {
+      var b = cv.getBoundingClientRect(), s = e;
+      if (e.touches) {
+        s = null;
+        for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === f.doigt) s = e.touches[i];
+        if (!s) return null;
+      }
+      return { x: s.clientX - b.left, y: s.clientY - b.top };
+    }
+    function envoyerVise(force) {
+      var now = performance.now();
+      if (!force && now - f.dernier < 33) return;
+      f.dernier = now;
+      var m = mesure();
+      envoyer({ t: 'vise', a: Math.round(m.a * 1000) / 1000, f: Math.round(m.f * 1000) / 1000 });
+    }
+    var cranPrec = 0;
+    function debut(e) {
+      e.preventDefault();
+      if (e.changedTouches) f.doigt = e.changedTouches[0].identifier;
+      var p = point(e); if (!p) return;
+      f.depart = p; f.cur = p; cranPrec = 0; vibrer(10); dessiner();
+    }
+    function bouge(e) {
+      e.preventDefault();
+      if (!f.depart) return;
+      var p = point(e); if (!p) return;
+      f.cur = p;
+      var cran = Math.floor(mesure().f * 5);
+      if (cran !== cranPrec) { if (cran > cranPrec) vibrer(cran >= 5 ? 25 : 8); cranPrec = cran; }
+      envoyerVise(false);
+      if (!f.raf) { f.raf = true; requestAnimationFrame(function () { f.raf = false; dessiner(); }); }
+    }
+    function fin(e) {
+      if (e) e.preventDefault();
+      if (!f.depart) return;
+      if (e && e.touches) { for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === f.doigt) return; }
+      var m = mesure();
+      if (m.d > 18 && m.f > 0.06) { envoyer({ t: 'tir', a: Math.round(m.a * 1000) / 1000, f: Math.round(m.f * 1000) / 1000 }); vibrer([30, 30, 60]); }
+      else envoyer({ t: 'vise', a: 0, f: 0 });
+      f.depart = null; f.cur = null; dessiner();
+    }
+    cv.addEventListener('touchstart', debut, { passive: false });
+    cv.addEventListener('touchmove', bouge, { passive: false });
+    cv.addEventListener('touchend', fin, { passive: false });
+    cv.addEventListener('touchcancel', fin, { passive: false });
+    var bas = false;
+    cv.addEventListener('mousedown', function (e) { bas = true; debut(e); });
+    cv.addEventListener('mousemove', function (e) { if (bas) bouge(e); });
+    window.addEventListener('mouseup', function (e) { if (bas && fronde === f) { bas = false; fin(e); } });
+    window.addEventListener('resize', function () { if (fronde === f) { taille(); dessiner(); } });
+    f.maj = function (u) { f.ui = u; dessiner(); };
+    dessiner();
+  }
   function afficherPalet(ui) {
     var o = ui.palet;
     palet = { cle: o.cote + o.couleur, ui: ui, x: null, y: null, envoye: '', doigt: null };

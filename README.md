@@ -77,6 +77,11 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   champions, on améliore sa tour (qui tire seule) et sa mine d'or, et on se défend avec la pluie de flèches, l'huile bouillante
   et la réparation. Assaut final après 4 min (or ×2). Seul, contre le robot. Fichier `jeux/chateaux/chateaux.js`
   (hooks `CHATEAUX_IA`, `CHATEAUX_OR`, `CHATEAUX_PV`, `CHATEAUX_DEBUG`).
+- **Mini-golf fou** (1 ou 2 joueurs) : les deux balles jouent en même temps sur le même parcours, le premier dans le trou
+  gagne le trou. Le téléphone est une fronde : on tire en arrière et on lâche (visée en direct sur la télé). 8 trous : moulins,
+  tremplins, trous qui bougent, bumpers, pistons, eau, sable, boosts ; on peut dégommer la balle de l'autre. Le trou grossit
+  si ça traîne. Premier à 5 trous. Fichier `jeux/golf/golf.js` ; fronde : `afficherFronde` dans `js/manette.js`
+  (hooks `GOLF_IA`, `GOLF_GAGNE`, `GOLF_TROU`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
