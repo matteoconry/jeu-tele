@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 17; // doit être égal à VERSION dans js/console.js
+  var VERSION = 18; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -187,6 +187,13 @@
       afficherPave(ui); return;
     }
     pave = null;
+    // Chevalet de lettres (Mots en duel, js/lettres.js) : on garde le mot en cours si seul l'état change.
+    if (ui && ui.lettres && window.Lettres) {
+      $('perso').style.background = ui.fond || '';
+      if (!Lettres.garder($('perso'), ui)) Lettres.afficher($('perso'), ui, envoyer, vibrer);
+      return;
+    }
+    if (window.Lettres) Lettres.arreter();
     $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
