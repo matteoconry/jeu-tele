@@ -17,6 +17,15 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   Fichiers dans `jeux/fiesta/`. Décor et personnages en modèles 3D Kenney, sons synthétisés.
 - **Le Grand Quiz** (1 à 4 joueurs) : culture générale, 145 questions dans 8 thèmes (`jeux/quiz/questions.js`, facile à enrichir).
   Réponse secrète sur le téléphone, 15 s par question, points selon la rapidité et bonus de série.
+- **La Roue du Savoir** (1 à 6 joueurs) : quiz-plateau de culture générale sur une roue (anneau de 42 cases, 6 rayons, un centre).
+  On lance le dé depuis son téléphone, on choisit sa case d'arrivée (lettres affichées sur la télé) et on répond en secret à la
+  question de sa couleur : Géographie, Divertissement, Histoire, Arts et littérature, Sciences et nature, Sports et loisirs
+  (4 réponses, 30 s). Bonne réponse = on rejoue, mauvaise = la main passe. Les 6 quartiers généraux donnent une part de leur
+  couleur ; cases 🎲 = on relance ; au centre on choisit la catégorie. Avec toutes ses parts, on revient au centre au compte
+  exact : l'adversaire choisit la catégorie de la question finale. Partie classique (6 parts), moyenne (4) ou rapide (3).
+  Les autres joueurs peuvent deviner en secret pendant ce temps. 424 questions (`jeux/savoir/questions.js`, facile à enrichir),
+  sans répétition d'une partie à l'autre tant qu'il en reste. Fichier `jeux/savoir/savoir.js`
+  (hooks `SAVOIR_PARTS`, `SAVOIR_DE`, `SAVOIR_ETAT`).
 - **Dino Sprint** (1 à 4 joueurs) : course sans fin, un couloir par joueur, mêmes obstacles pour tous.
   Sauter (garder appuyé = plus haut), se baisser, ramasser les œufs dorés, 3 vies. Record sauvegardé sur la télé.
 - **Magnats de la Ville** (2 à 4 joueurs) : jeu de plateau original dans une petite ville. On achète des rues et des stations de tram, on construit des étages puis des gratte-ciel, on encaisse les loyers. Enveloppes surprises, embouteillage, fontaine aux vœux, faillite. Fin après 12 ou 20 tours, ou jusqu'à la ruine.
@@ -96,6 +105,16 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   (−10 et sabre sonné). Les 10 dernières secondes : frénésie, points ×2. Meilleur score en 60 s, revanche depuis le téléphone.
   Seul, contre Robo-Lame. Fichier `jeux/sabres/sabres.js` ; pavé : `afficherPave` dans `js/manette.js`
   (hooks `SABRES_IA`, `SABRES_DUREE`, `SABRES_ETAT`).
+- **Mystère au Manoir** (2 à 6 joueurs) : le grand jeu de déduction, avec un manoir à nous. Le comte de Corvol a été tué :
+  un suspect, une arme et une pièce sont cachés dans le dossier secret, les autres cartes sont distribuées (celles qui restent
+  sont visibles par tous). Chacun choisit son personnage (Duchesse Grenat, Capitaine Safran, Madame Ivoire, Docteur Sauge,
+  Baronne Azur, Abbé Lilas) ; la Duchesse commence. À son tour : deux dés, on choisit sa destination sur le téléphone (le chemin
+  s'affiche sur la télé), ou on prend un passage secret d'un coin à l'autre. Dans une pièce, on soupçonne un suspect avec une arme :
+  le pion et l'arme y sont amenés, puis les joueurs suivants doivent montrer EN SECRET une de ces cartes (sur le téléphone).
+  À tout moment de son tour, on peut accuser : juste = victoire, faux = éliminé (on montre encore ses cartes). Le téléphone a
+  4 onglets : Jouer, Fiche (fiche de détective à cocher, gardée dans le téléphone), Cartes et Journal.
+  Fichiers `jeux/manoir/donnees.js` (suspects, armes, pièces, plan), `jeux/manoir/manoir.js` (règles et télé),
+  `js/fiche-manoir.js` (téléphone). Hooks `MANOIR_DES`, `MANOIR_SOLUTION`, `Fiesta.manoirEtat()`.
 - **Duel de Riffs** (1 ou 2 joueurs) : duel de guitare rythmique. Sur la télé, une piste par joueur où descendent des médiators
   de 4 couleurs ; le téléphone affiche 4 grands pavés de la même couleur, on tape au moment où la note touche la ligne
   (notes longues : garder appuyé). Parfait / Bien / OK, multiplicateur ×2 ×3 ×4 si on ne rate rien, vu-mètre du public.
