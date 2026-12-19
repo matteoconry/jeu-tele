@@ -28,6 +28,12 @@ Texte de la licence : https://creativecommons.org/publicdomain/zero/1.0/
 | --- | --- | --- | --- |
 | `jeux/hexgl/` | [HexGL](https://github.com/BKcore/HexGL), course futuriste en 3D | Thibaut « BKcore » Despoulain (vaisseau : Charnel, piste : Nobiax, sons : voir `jeux/hexgl/audio/LICENSE`) | MIT, certains fichiers en CC BY-NC 3.0 : usage non commercial. Détails et liste des changements dans `jeux/hexgl/LISEZMOI.md` |
 
+## Dictionnaire
+
+| Fichier | Source | Licence |
+| --- | --- | --- |
+| `jeux/mots/mots.txt` | [an-array-of-french-words](https://github.com/words/an-array-of-french-words) 2.0.0 (Zeke Sikelianos, d'après la liste de Letterpress), filtrée et sans accents par `jeux/mots/fabriquer-dico.js` | MIT (`jeux/mots/LICENCE-dictionnaire.txt`) |
+
 ## Polices
 
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) (Google Fonts), licence SIL Open Font License 1.1.
