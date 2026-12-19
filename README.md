@@ -89,6 +89,16 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   (−10 et sabre sonné). Les 10 dernières secondes : frénésie, points ×2. Meilleur score en 60 s, revanche depuis le téléphone.
   Seul, contre Robo-Lame. Fichier `jeux/sabres/sabres.js` ; pavé : `afficherPave` dans `js/manette.js`
   (hooks `SABRES_IA`, `SABRES_DUREE`, `SABRES_ETAT`).
+- **Duel de Riffs** (1 ou 2 joueurs) : duel de guitare rythmique. Sur la télé, une piste par joueur où descendent des médiators
+  de 4 couleurs ; le téléphone affiche 4 grands pavés de la même couleur, on tape au moment où la note touche la ligne
+  (notes longues : garder appuyé). Parfait / Bien / OK, multiplicateur ×2 ×3 ×4 si on ne rate rien, vu-mètre du public.
+  La musique est générée dans le navigateur (batterie, basse, guitares) et la guitare solo n'existe que si on joue : le
+  joueur 1 fait la mélodie, le joueur 2 l'harmonie. Chaque morceau : couplet, refrain (phrases ★ qui chargent l'ampli ⚡),
+  duel (l'un lance un riff, l'autre le rejoue), solo final ×2, dernier accord. L'ampli ⚡ déchaîné double ses points et piège
+  l'autre (brouillard, miroir ou turbo). 3 morceaux originaux (Néon Boulevard, Riff du Volcan, Tempête Électrique), 3 difficultés.
+  Le téléphone envoie l'heure exacte de chaque appui : la télé corrige le décalage du réseau et se cale toute seule (calage gardé).
+  Seul, contre Robo-Riff. Fichier `jeux/riffs/riffs.js` ; pavés : `afficherFrettes` dans `js/manette.js`
+  (hooks `RIFFS_IA`, `RIFFS_MORCEAU`, `RIFFS_DIFF`, `RIFFS_SAUT`, `RIFFS_ETAT`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
