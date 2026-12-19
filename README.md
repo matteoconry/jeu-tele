@@ -82,6 +82,13 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   tremplins, trous qui bougent, bumpers, pistons, eau, sable, boosts ; on peut dégommer la balle de l'autre. Le trou grossit
   si ça traîne. Premier à 5 trous. Fichier `jeux/golf/golf.js` ; fronde : `afficherFronde` dans `js/manette.js`
   (hooks `GOLF_IA`, `GOLF_GAGNE`, `GOLF_TROU`).
+- **Sabres juteux** (1 ou 2 joueurs) : duel de tranche-fruits. Chacun a son sabre de couleur sur la télé ; le téléphone est
+  un pavé tactile (comme celui d'un ordinateur portable) : le sabre suit le doigt et tranche quand on glisse vite. Les fruits
+  sont lancés pour les deux, il faut les couper avant l'autre. Plusieurs d'un seul geste = combo. Spéciaux : ❄ glaçon (gèle le
+  sabre de l'autre), 🌀 tourbillon (inverse ses commandes), 🌶 piment (points ×2), ⭐ fruit doré (à frapper 5 fois), 💣 bombe
+  (−10 et sabre sonné). Les 10 dernières secondes : frénésie, points ×2. Meilleur score en 60 s, revanche depuis le téléphone.
+  Seul, contre Robo-Lame. Fichier `jeux/sabres/sabres.js` ; pavé : `afficherPave` dans `js/manette.js`
+  (hooks `SABRES_IA`, `SABRES_DUREE`, `SABRES_ETAT`).
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
