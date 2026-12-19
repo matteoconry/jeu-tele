@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 16; // doit être égal à VERSION dans js/console.js
+  var VERSION = 17; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -180,6 +180,13 @@
       afficherFronde(ui); return;
     }
     fronde = null;
+    // Pavé tactile relatif (tranche-fruits) : on garde le même pavé si seul l'état change, pour ne pas couper un geste.
+    if (ui && ui.pave) {
+      $('perso').style.background = ui.fond || '';
+      if (pave && pave.couleur === ui.pave.couleur && $('perso').querySelector('.pave-zone')) { pave.maj(ui); return; }
+      afficherPave(ui); return;
+    }
+    pave = null;
     $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
@@ -528,6 +535,117 @@
     window.addEventListener('mouseup', function (e) { if (bas && fronde === f) { bas = false; fin(e); } });
     window.addEventListener('resize', function () { if (fronde === f) { taille(); dessiner(); } });
     f.maj = function (u) { f.ui = u; dessiner(); };
+    dessiner();
+  }
+  // ui.pave = {couleur, aide, etat:''|'gel'|'inverse'|'sonne', bonus}. Pavé tactile comme celui d'un ordinateur portable :
+  // le sabre sur la télé bouge du même déplacement que le doigt. Envoi {t:'glisse', dx, dy} (en largeurs de pavé,
+  // regroupé toutes les ~10 ms) et {t:'doigt', bas} quand on pose ou lève le doigt.
+  var pave = null;
+  function afficherPave(ui) {
+    var p = { couleur: ui.pave.couleur, ui: ui, doigt: null, der: null, ax: 0, ay: 0, dernier: 0, attente: null, trace: [] };
+    pave = p;
+    $('perso').style.justifyContent = 'flex-start';
+    $('perso').innerHTML = '<div class="palet-aide pave-aide"></div><canvas class="palet-zone pave-zone"></canvas>';
+    var aide = $('perso').querySelector('.pave-aide');
+    var cv = $('perso').querySelector('.pave-zone'), cx = cv.getContext('2d');
+    var r = window.devicePixelRatio || 1;
+    function taille() {
+      var w = $('perso').clientWidth - 24, h = $('perso').clientHeight - 84;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    }
+    taille();
+    function dessiner() {
+      if (pave !== p) return;
+      var W = cv.width, H = cv.height, o = p.ui.pave, et = o.etat || '';
+      aide.textContent = et === 'gel' ? '❄ Sabre gelé !' : et === 'inverse' ? '🌀 Commandes inversées !' : et === 'sonne' ? '💥 Sonné !' : (o.aide || 'Glisse vite pour trancher !');
+      cx.clearRect(0, 0, W, H);
+      var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1438'); g.addColorStop(1, '#0b0a1c');
+      cx.fillStyle = g; cx.beginPath(); if (cx.roundRect) cx.roundRect(0, 0, W, H, 18 * r); else cx.rect(0, 0, W, H); cx.fill();
+      cx.strokeStyle = o.couleur; cx.globalAlpha = 0.5; cx.lineWidth = 3 * r; cx.stroke(); cx.globalAlpha = 0.07;
+      cx.fillStyle = '#fff';
+      for (var x = 30 * r; x < W; x += 30 * r) for (var y = 30 * r; y < H; y += 30 * r) cx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      cx.globalAlpha = 1;
+      // Traînée du doigt
+      var now = performance.now();
+      p.trace = p.trace.filter(function (t) { return now - t.t < 180; });
+      for (var i = 1; i < p.trace.length; i++) {
+        var a = p.trace[i - 1], b = p.trace[i], k = 1 - (now - b.t) / 180;
+        cx.strokeStyle = et === 'gel' ? '#9be7ff' : o.couleur; cx.globalAlpha = k; cx.lineWidth = (4 + 14 * k) * r; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(a.x * r, a.y * r); cx.lineTo(b.x * r, b.y * r); cx.stroke();
+      }
+      cx.globalAlpha = 1;
+      if (et) {
+        cx.fillStyle = et === 'gel' ? 'rgba(120,210,255,.22)' : et === 'inverse' ? 'rgba(180,90,255,.2)' : 'rgba(255,80,80,.2)';
+        cx.fillRect(0, 0, W, H);
+        cx.font = Math.round(90 * r) + 'px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.globalAlpha = 0.5; cx.fillText(et === 'gel' ? '❄' : et === 'inverse' ? '🌀' : '💥', W / 2, H / 2); cx.globalAlpha = 1;
+      }
+      if (o.bonus) {
+        cx.fillStyle = '#ffc857'; cx.font = '700 ' + Math.round(26 * r) + 'px Fredoka, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'top';
+        cx.fillText(o.bonus, W / 2, 14 * r);
+      }
+      if (p.trace.length) { if (!p.raf) { p.raf = true; requestAnimationFrame(function () { p.raf = false; dessiner(); }); } }
+    }
+    function point(e) {
+      var b = cv.getBoundingClientRect(), s = e;
+      if (e.touches) {
+        s = null;
+        for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === p.doigt) s = e.touches[i];
+        if (!s) return null;
+      }
+      return { x: s.clientX - b.left, y: s.clientY - b.top, l: b.width || 1 };
+    }
+    function vider() {
+      clearTimeout(p.attente); p.attente = null;
+      if (pave !== p || (!p.ax && !p.ay)) return;
+      envoyer({ t: 'glisse', dx: Math.round(p.ax * 10000) / 10000, dy: Math.round(p.ay * 10000) / 10000 });
+      p.ax = 0; p.ay = 0; p.dernier = performance.now();
+    }
+    function debut(e) {
+      e.preventDefault();
+      if (p.der) return; // un seul doigt pilote le sabre
+      if (e.changedTouches) p.doigt = e.changedTouches[0].identifier;
+      var q = point(e); if (!q) return;
+      p.der = q; p.trace = [{ x: q.x, y: q.y, t: performance.now() }];
+      envoyer({ t: 'doigt', bas: true });
+      dessiner();
+    }
+    function bouge(e) {
+      e.preventDefault();
+      if (!p.der) return;
+      var q = point(e); if (!q) return;
+      p.ax += (q.x - p.der.x) / q.l; p.ay += (q.y - p.der.y) / q.l;
+      p.der = q; p.trace.push({ x: q.x, y: q.y, t: performance.now() });
+      if (performance.now() - p.dernier > 10) vider(); else if (!p.attente) p.attente = setTimeout(vider, 10);
+      dessiner();
+    }
+    function fin(e) {
+      if (e) e.preventDefault();
+      if (!p.der) return;
+      if (e && e.changedTouches) {
+        var c = false;
+        for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === p.doigt) c = true;
+        if (!c) return;
+      }
+      vider(); p.der = null; p.doigt = null;
+      envoyer({ t: 'doigt', bas: false });
+    }
+    cv.addEventListener('touchstart', debut, { passive: false });
+    cv.addEventListener('touchmove', bouge, { passive: false });
+    cv.addEventListener('touchend', fin, { passive: false });
+    cv.addEventListener('touchcancel', fin, { passive: false });
+    var bas = false;
+    cv.addEventListener('mousedown', function (e) { bas = true; debut(e); });
+    cv.addEventListener('mousemove', function (e) { if (bas) bouge(e); });
+    window.addEventListener('mouseup', function (e) { if (bas && pave === p) { bas = false; fin(e); } });
+    window.addEventListener('resize', function () { if (pave === p) { taille(); dessiner(); } });
+    p.maj = function (u) {
+      var avant = p.ui.pave.etat || '';
+      p.ui = u;
+      if ((u.pave.etat || '') !== avant && u.pave.etat) vibrer(u.pave.etat === 'sonne' ? [200, 50, 200] : [60, 40, 60]);
+      dessiner();
+    };
     dessiner();
   }
   function afficherPalet(ui) {
