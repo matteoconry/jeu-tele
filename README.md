@@ -17,6 +17,15 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   Fichiers dans `jeux/fiesta/`. Décor et personnages en modèles 3D Kenney, sons synthétisés.
 - **Le Grand Quiz** (1 à 4 joueurs) : culture générale, 145 questions dans 8 thèmes (`jeux/quiz/questions.js`, facile à enrichir).
   Réponse secrète sur le téléphone, 15 s par question, points selon la rapidité et bonus de série.
+- **La Roue du Savoir** (1 à 6 joueurs) : quiz-plateau de culture générale sur une roue (anneau de 42 cases, 6 rayons, un centre).
+  On lance le dé depuis son téléphone, on choisit sa case d'arrivée (lettres affichées sur la télé) et on répond en secret à la
+  question de sa couleur : Géographie, Divertissement, Histoire, Arts et littérature, Sciences et nature, Sports et loisirs
+  (4 réponses, 30 s). Bonne réponse = on rejoue, mauvaise = la main passe. Les 6 quartiers généraux donnent une part de leur
+  couleur ; cases 🎲 = on relance ; au centre on choisit la catégorie. Avec toutes ses parts, on revient au centre au compte
+  exact : l'adversaire choisit la catégorie de la question finale. Partie classique (6 parts), moyenne (4) ou rapide (3).
+  Les autres joueurs peuvent deviner en secret pendant ce temps. 424 questions (`jeux/savoir/questions.js`, facile à enrichir),
+  sans répétition d'une partie à l'autre tant qu'il en reste. Fichier `jeux/savoir/savoir.js`
+  (hooks `SAVOIR_PARTS`, `SAVOIR_DE`, `SAVOIR_ETAT`).
 - **Dino Sprint** (1 à 4 joueurs) : course sans fin, un couloir par joueur, mêmes obstacles pour tous.
   Sauter (garder appuyé = plus haut), se baisser, ramasser les œufs dorés, 3 vies. Record sauvegardé sur la télé.
 - **Magnats de la Ville** (2 à 4 joueurs) : jeu de plateau original dans une petite ville. On achète des rues et des stations de tram, on construit des étages puis des gratte-ciel, on encaisse les loyers. Enveloppes surprises, embouteillage, fontaine aux vœux, faillite. Fin après 12 ou 20 tours, ou jusqu'à la ruine.
