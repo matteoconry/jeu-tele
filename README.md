@@ -37,6 +37,13 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Quatre d'affilée** (2 joueurs) : duel de jetons sur un plateau de 7 colonnes × 6 rangées. Chacun son tour, on déplace son
   jeton avec ◀ ▶ sur le téléphone et on le lâche avec ⬇ ; le premier qui en aligne 4 (ligne, colonne ou diagonale) gagne la manche.
   Le perdant commence la suivante, le score des manches reste affiché. Fichier `jeux/quatre/quatre.js`.
+- **Mots en duel** (2 joueurs) : duel de mots croisés sur un plateau 15 × 15 à nous (cases lettre ×2, lettre ×3, mot ×2,
+  mot ×3). Chacun a 7 lettres SECRÈTES sur son téléphone : on les touche dans l'ordre, on touche la case de départ sur le petit
+  plateau (toucher deux fois = changer de sens →/↓), et la télé montre le mot en direct avec ses points, ou l'erreur. Les mots
+  sont vérifiés dans un dictionnaire français libre de 311 000 mots (conjugaisons et pluriels compris, sans accents). 2 jokers,
+  « Carton plein » +50 si on pose ses 7 lettres, échange de lettres, sablier de 1, 2 ou 3 minutes (ou sans limite).
+  Fin quand le sac est vide et qu'un joueur a tout posé, ou après 6 tours sans points. Fichiers `jeux/mots/mots.js` (télé),
+  `js/lettres.js` (chevalet du téléphone), `jeux/mots/mots.txt` (dictionnaire, refait avec `jeux/mots/fabriquer-dico.js`).
 - **Désamorçage** (2 à 4 joueurs, en équipe) : une bombe s'affiche sur la télé avec un compte à rebours et 3 à 6 modules
   (fils, interrupteurs, code, cadran). Le démineur agit depuis son téléphone et voit seul l'étiquette cachée (numéro de série,
   piles) ; les autres ont le manuel secret à onglets sur leur téléphone. Il faut se parler ! 3 erreurs ou la fin du temps = BOUM.
