@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 19; // doit être égal à VERSION dans js/console.js
+  var VERSION = 20; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -187,6 +187,13 @@
       afficherPave(ui); return;
     }
     pave = null;
+    // 4 pavés de guitare (duel de riffs) : on garde les mêmes pavés si seul l'état change, pour ne pas couper un appui.
+    if (ui && ui.frettes) {
+      $('perso').style.background = ui.fond || '';
+      if (frettes && $('perso').querySelector('.fr-pads')) { frettes.maj(ui); return; }
+      afficherFrettes(ui); return;
+    }
+    frettes = null;
     // Chevalet de lettres (Mots en duel, js/lettres.js) : on garde le mot en cours si seul l'état change.
     if (ui && ui.lettres && window.Lettres) {
       $('perso').style.background = ui.fond || '';
@@ -661,6 +668,66 @@
       dessiner();
     };
     dessiner();
+  }
+  // ui.frettes = {couleurs:[4], couleur, jauge (0..1), pret, etat:''|'brouillard'|'miroir'|'turbo'|'dechaine', ecoute, aide}.
+  // Chaque appui part tout de suite avec l'heure du téléphone : {t:'f', b:0..3, a:1|0, ts}. La télé recale les horloges
+  // grâce à ces heures et à un petit {t:'h', ts} envoyé toutes les 300 ms. ⚡ envoie {t:'eclair'}.
+  var frettes = null;
+  var MEDIATOR = '<svg viewBox="0 0 100 100"><path d="M50 96 C30 80 6 46 8 26 C10 8 30 4 50 4 C70 4 90 8 92 26 C94 46 70 80 50 96Z"/></svg>';
+  function afficherFrettes(ui) {
+    var f = { ui: ui, doigts: {}, nb: [0, 0, 0, 0], souris: -1 };
+    frettes = f;
+    $('perso').style.justifyContent = 'flex-start';
+    var h = '<div class="fr-haut"><div class="fr-aide"></div><button class="fr-eclair">⚡</button></div>' +
+      '<div class="fr-jauge"><div class="fr-rempli"></div><div class="fr-moitie"></div></div><div class="fr-pads">';
+    for (var i = 0; i < 4; i++) h += '<div class="fr-pad" data-v="' + i + '">' + MEDIATOR + '</div>';
+    $('perso').innerHTML = h + '</div>';
+    var pads = $('perso').querySelectorAll('.fr-pad'), eclair = $('perso').querySelector('.fr-eclair');
+    function heure() { return Math.round(performance.now() * 10) / 10; }
+    function presser(v, a) {
+      envoyer({ t: 'f', b: v, a: a ? 1 : 0, ts: heure() });
+      pads[v].classList.toggle('appui', f.nb[v] > 0);
+    }
+    Array.prototype.forEach.call(pads, function (el) {
+      var v = +el.getAttribute('data-v');
+      el.addEventListener('touchstart', function (e) {
+        e.preventDefault();
+        for (var k = 0; k < e.changedTouches.length; k++) { f.doigts[e.changedTouches[k].identifier] = v; f.nb[v]++; presser(v, true); }
+      }, { passive: false });
+      function fin(e) {
+        e.preventDefault();
+        for (var k = 0; k < e.changedTouches.length; k++) {
+          var id = e.changedTouches[k].identifier;
+          if (f.doigts[id] === undefined) continue;
+          var w = f.doigts[id]; delete f.doigts[id];
+          f.nb[w] = Math.max(0, f.nb[w] - 1);
+          if (!f.nb[w]) presser(w, false);
+        }
+      }
+      el.addEventListener('touchend', fin, { passive: false });
+      el.addEventListener('touchcancel', fin, { passive: false });
+      el.addEventListener('mousedown', function (e) { e.preventDefault(); f.souris = v; f.nb[v]++; presser(v, true); });
+    });
+    window.addEventListener('mouseup', function () { if (frettes === f && f.souris >= 0) { var v = f.souris; f.souris = -1; f.nb[v] = Math.max(0, f.nb[v] - 1); if (!f.nb[v]) presser(v, false); } });
+    function lancerEclair(e) { e.preventDefault(); if (!f.ui.frettes.pret) return; envoyer({ t: 'eclair' }); vibrer([40, 30, 80]); }
+    eclair.addEventListener('touchstart', lancerEclair, { passive: false });
+    eclair.addEventListener('mousedown', lancerEclair);
+    var horloge = setInterval(function () { if (frettes !== f) { clearInterval(horloge); return; } envoyer({ t: 'h', ts: heure() }); }, 300);
+    f.maj = function (u) {
+      var o = u.frettes, avant = f.ui.frettes.etat || '';
+      f.ui = u;
+      if ((o.etat || '') !== avant && o.etat && o.etat !== 'dechaine') vibrer([90, 40, 90]);
+      Array.prototype.forEach.call(pads, function (el, i) {
+        var c = o.couleurs[i];
+        el.style.setProperty('--c', c);
+      });
+      $('perso').querySelector('.fr-aide').textContent = o.aide || '';
+      $('perso').querySelector('.fr-rempli').style.width = Math.round(Math.min(1, o.jauge || 0) * 100) + '%';
+      eclair.className = 'fr-eclair' + (o.pret ? ' pret' : '');
+      eclair.textContent = o.pret ? '⚡ DÉCHAÎNER !' : '⚡ ' + Math.round((o.jauge || 0) * 100) + ' %';
+      $('perso').querySelector('.fr-pads').className = 'fr-pads' + (o.ecoute ? ' ecoute' : '') + (o.etat ? ' ' + o.etat : '');
+    };
+    f.maj(ui);
   }
   function afficherPalet(ui) {
     var o = ui.palet;
