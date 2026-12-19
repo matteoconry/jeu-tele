@@ -134,6 +134,16 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   un chef par équipe voit la carte sur son téléphone, nombre + 1 essais, l'équipe qui commence a 9 agents, le chef change à
   chaque manche. Fichiers `jeux/indices/indices.js` (règles et télé), `jeux/indices/mots.js` (mots, facile à enrichir),
   `js/indices.js` (téléphone). Hooks `INDICES_MODE`, `INDICES_JETONS`, `Fiesta.indicesEtat()`.
+- **Traque dans la foule** (1 ou 2 joueurs, robot si seul) : cherche-et-trouve en duel. La télé montre une foule énorme de
+  passants dessinés à la main (chapeaux, rayures, pois, ballons, parapluies…) ; chacun a une cible secrète dont le portrait et
+  la description sont sur son téléphone. Le téléphone est un pavé tactile qui déplace sa loupe sur la télé (lent = précis),
+  « C'est lui ! » attrape le passant sous la croix : le premier qui attrape SA cible gagne la manche, une erreur bloque la loupe.
+  Un brouillage de chaque par manche contre l'autre : 💨 fumée, 🔻 mini-loupe, 💥 bousculade (la foule autour de lui s'agite).
+  Indices sur le téléphone au tiers et aux deux tiers du temps (75 s). 5 manches : la grande place, la fête foraine de nuit
+  (seule la loupe éclaire), la gare (tout le monde marche), le concert (ça saute, plein de sosies), finale au carnaval (même
+  cible pour les deux, 2 points) ; mort subite en cas d'égalité. Fichiers `jeux/traque/perso.js` (passants, partagé avec le
+  téléphone), `jeux/traque/traque.js` (télé), `js/traque-tel.js` (téléphone). Hooks `TRAQUE_IA`, `TRAQUE_MANCHE`,
+  `TRAQUE_DUREE`, `TRAQUE_TRICHE`, `TRAQUE_ETAT`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers

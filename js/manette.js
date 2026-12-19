@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 21; // doit être égal à VERSION dans js/console.js
+  var VERSION = 22; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -215,6 +215,13 @@
       return;
     }
     if (window.Indices) Indices.arreter();
+    // Traque dans la foule (js/traque-tel.js) : on garde le pavé (et le geste en cours) tant que la manche ne change pas.
+    if (ui && ui.traque && window.TraqueTel) {
+      $('perso').style.background = ui.fond || '';
+      if (!TraqueTel.garder($('perso'), ui)) TraqueTel.afficher($('perso'), ui, envoyer, vibrer);
+      return;
+    }
+    if (window.TraqueTel) TraqueTel.arreter();
     $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
