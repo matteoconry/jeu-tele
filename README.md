@@ -105,6 +105,16 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   (−10 et sabre sonné). Les 10 dernières secondes : frénésie, points ×2. Meilleur score en 60 s, revanche depuis le téléphone.
   Seul, contre Robo-Lame. Fichier `jeux/sabres/sabres.js` ; pavé : `afficherPave` dans `js/manette.js`
   (hooks `SABRES_IA`, `SABRES_DUREE`, `SABRES_ETAT`).
+- **Mystère au Manoir** (2 à 6 joueurs) : le grand jeu de déduction, avec un manoir à nous. Le comte de Corvol a été tué :
+  un suspect, une arme et une pièce sont cachés dans le dossier secret, les autres cartes sont distribuées (celles qui restent
+  sont visibles par tous). Chacun choisit son personnage (Duchesse Grenat, Capitaine Safran, Madame Ivoire, Docteur Sauge,
+  Baronne Azur, Abbé Lilas) ; la Duchesse commence. À son tour : deux dés, on choisit sa destination sur le téléphone (le chemin
+  s'affiche sur la télé), ou on prend un passage secret d'un coin à l'autre. Dans une pièce, on soupçonne un suspect avec une arme :
+  le pion et l'arme y sont amenés, puis les joueurs suivants doivent montrer EN SECRET une de ces cartes (sur le téléphone).
+  À tout moment de son tour, on peut accuser : juste = victoire, faux = éliminé (on montre encore ses cartes). Le téléphone a
+  4 onglets : Jouer, Fiche (fiche de détective à cocher, gardée dans le téléphone), Cartes et Journal.
+  Fichiers `jeux/manoir/donnees.js` (suspects, armes, pièces, plan), `jeux/manoir/manoir.js` (règles et télé),
+  `js/fiche-manoir.js` (téléphone). Hooks `MANOIR_DES`, `MANOIR_SOLUTION`, `Fiesta.manoirEtat()`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers
