@@ -125,6 +125,15 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   Le téléphone envoie l'heure exacte de chaque appui : la télé corrige le décalage du réseau et se cale toute seule (calage gardé).
   Seul, contre Robo-Riff. Fichier `jeux/riffs/riffs.js` ; pavés : `afficherFrettes` dans `js/manette.js`
   (hooks `RIFFS_IA`, `RIFFS_MORCEAU`, `RIFFS_DIFF`, `RIFFS_SAUT`, `RIFFS_ETAT`).
+- **Mots Espions** (2 à 8 joueurs) : le jeu d'indices, avec une liste de 446 mots à nous. 25 mots sur la télé ; derrière chacun
+  se cache un agent, un passant ou le traître ☠. On donne UN mot et un nombre (« CHAUD 3 ») depuis son téléphone pour faire
+  deviner plusieurs mots ; les autres touchent les mots sur leur téléphone (proposer, puis valider). Un mot de la grille est
+  refusé comme indice. **Duo coopératif** (à 2, ou deux côtés à 3+) : chacun voit SA carte secrète (9 agents, 3 traîtres),
+  différente de celle de l'autre ; on se donne les indices à tour de rôle et il faut trouver les 15 agents en 9 tours
+  (passant = tour fini, traître = mission ratée, puis mort subite sans indice). **Équipes** (4 à 8) : Braise contre Glacier,
+  un chef par équipe voit la carte sur son téléphone, nombre + 1 essais, l'équipe qui commence a 9 agents, le chef change à
+  chaque manche. Fichiers `jeux/indices/indices.js` (règles et télé), `jeux/indices/mots.js` (mots, facile à enrichir),
+  `js/indices.js` (téléphone). Hooks `INDICES_MODE`, `INDICES_JETONS`, `Fiesta.indicesEtat()`.
 - **Test des manettes** : chacun déplace son carré.
 
 ## Organisation des fichiers

@@ -308,3 +308,31 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .mn-case.auto { background: rgba(123,216,143,.18); }
 .mn-carte span.long { font-size: 11px; letter-spacing: -.3px; }
 .mn-cartes.grandes .mn-carte span.long { font-size: 14px; }
+
+/* Mots Espions (js/indices.js) */
+.ix-racine { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; margin-top: -6px; color: #f3ecdc; }
+.ix-etat { text-align: center; }
+.ix-titre { font-size: 19px; font-weight: 800; color: var(--ix); }
+.ix-indice { margin-top: 4px; font-size: 22px; font-weight: 800; }
+.ix-indice b { display: inline-block; min-width: 30px; padding: 0 8px; border-radius: 8px; background: var(--ix); color: #14110c; }
+.ix-texte { margin-top: 4px; font-size: 14px; opacity: .85; }
+.ix-grille { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.ix-tuile { position: relative; min-height: 52px; padding: 4px 2px; border-radius: 8px; font-weight: 800; letter-spacing: -.2px;
+  line-height: 1.1; overflow: hidden; white-space: nowrap; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.ix-tuile.x { opacity: .38; text-decoration: line-through; }
+.ix-tuile.p { box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 2px rgba(255,255,255,.35); }
+.ix-tuile.s { box-shadow: 0 0 0 4px var(--ix), 0 0 14px var(--ix); transform: scale(1.06); z-index: 1; }
+.ix-tuile i { position: absolute; top: 1px; right: 1px; font-style: normal; font-size: 11px; line-height: 1; padding: 1px 3px;
+  border-radius: 8px; background: #14110c; color: #fff; text-decoration: none; }
+.ix-bas { display: flex; flex-direction: column; gap: 8px; }
+.ix-form { display: flex; flex-direction: column; gap: 8px; }
+.ix-champ { width: 100%; font-size: 22px; font-weight: 700; padding: 12px; border-radius: 12px; border: 3px solid var(--ix); text-align: center;
+  text-transform: uppercase; -webkit-user-select: text; user-select: text; }
+.ix-nombres { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
+.ix-nombres button { padding: 10px 0; border-radius: 8px; background: rgba(255,255,255,.12); font-weight: 800; font-size: 16px; }
+.ix-nombres button.choisi { background: var(--ix); color: #14110c; }
+.ix-aide { font-size: 12px; opacity: .7; text-align: center; }
+.ix-erreur { min-height: 18px; font-size: 14px; font-weight: 700; color: #ff8a80; text-align: center; }
+.ix-envoyer, .ix-valider { background: var(--ix) !important; color: #14110c !important; }
+.ix-passer { background: rgba(255,255,255,.14) !important; }
+.ix-champ::placeholder { text-transform: none; font-size: 17px; font-weight: 600; }
