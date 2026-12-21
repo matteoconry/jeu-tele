@@ -122,7 +122,7 @@
 
     // ---------- Déroulement ----------
     async function partie() {
-      L.initialiser({ pos: 0, parts: [], bonnes: 0, questions: 0, devine: null, aff: null });
+      L.initialiser({ pos: 0, parts: function () { return []; }, bonnes: 0, questions: 0, devine: null, aff: null });
       L.joueurs.forEach(function (P) { P.aff = { x: CX, y: CY, saut: 0 }; });
       S.phase = 'titre'; S.t0 = F.t; S.gagnant = null; S.q = null; S.choix = null; S.de = null; S.actif = null;
       F.musique('plateau');
@@ -141,7 +141,7 @@
       S.phase = 'jeu';
       F.musique(null);
       var ordre = F.melanger(L.joueurs);
-      L.joueurs = ordre;
+      L.joueurs = ordre; S.joueurs = ordre;
       dire('Ordre de jeu : ' + ordre.map(function (P) { return P.nom; }).join(', '));
       F.son.banniere();
       await F.attendre(2.2);
