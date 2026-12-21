@@ -15,7 +15,7 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   bombe farceuse, trouve l'intrus, calcul du roi, tour du château, ballon qui gonfle, saut à la corde, compte les moutons
   (17 au total, tirés dans une pioche pour ne pas revoir le même trop tôt ; `jeux/fiesta/minijeux.js` et `minijeux2.js`).
   Fichiers dans `jeux/fiesta/`. Décor et personnages en modèles 3D Kenney, sons synthétisés.
-- **Le Grand Quiz** (1 à 4 joueurs) : culture générale, 145 questions dans 8 thèmes (`jeux/quiz/questions.js`, facile à enrichir).
+- **Le Grand Quiz** (1 à 4 joueurs) : culture générale, plus de 1 600 questions : celles de `jeux/quiz/questions*.js` (14 thèmes, facile à enrichir) plus celles de La Roue du Savoir. La télé retient les questions déjà posées pour ne pas les reposer avant d'avoir fait le tour.
   Réponse secrète sur le téléphone, 15 s par question, points selon la rapidité et bonus de série.
 - **La Roue du Savoir** (1 à 6 joueurs) : quiz-plateau de culture générale sur une roue (anneau de 42 cases, 6 rayons, un centre).
   On lance le dé depuis son téléphone, on choisit sa case d'arrivée (lettres affichées sur la télé) et on répond en secret à la

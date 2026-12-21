@@ -10,6 +10,48 @@
   var COULEURS = ['#e63946', '#3a86ff', '#f4a261', '#2a9d8f'];
   var LETTRES = ['A', 'B', 'C', 'D'];
 
+  // Réserve complète : les questions du quiz + celles de La Roue du Savoir (sans doublon exact).
+  var THEMES_SAVOIR = { geo: 'Géographie', divert: 'Divertissement', histoire: 'Histoire', arts: 'Arts', sciences: 'Sciences', sports: 'Sport' };
+  var reserveCache = null;
+  function reserve() {
+    if (reserveCache) return reserveCache;
+    var liste = QUIZ_QUESTIONS.slice(), deja = {};
+    liste.forEach(function (q) { deja[q[1]] = true; });
+    if (typeof SAVOIR_QUESTIONS !== 'undefined') {
+      Object.keys(THEMES_SAVOIR).forEach(function (id) {
+        (SAVOIR_QUESTIONS[id] || []).forEach(function (q) {
+          if (deja[q[0]]) return;
+          deja[q[0]] = true;
+          liste.push([THEMES_SAVOIR[id]].concat(q));
+        });
+      });
+    }
+    return (reserveCache = liste);
+  }
+
+  // Mémoire (sur la télé) des questions déjà posées : on pioche d'abord celles jamais vues,
+  // et on ne recommence le tour complet qu'une fois toute la réserve épuisée.
+  var CLE_VUES = 'grandQuiz.vues';
+  function cle(q) { return q[1]; }
+  function lireVues() { try { return JSON.parse(localStorage.getItem(CLE_VUES)) || []; } catch (e) { return []; } }
+  function ecrireVues(v) { try { localStorage.setItem(CLE_VUES, JSON.stringify(v)); } catch (e) { /* rien */ } }
+  function choisirQuestions(n) {
+    var vues = {};
+    lireVues().forEach(function (k) { vues[k] = true; });
+    var neuves = F.melanger(reserve().filter(function (q) { return !vues[cle(q)]; }));
+    var liste = neuves.slice(0, n);
+    var dejaVues = Object.keys(vues);
+    if (liste.length < n) {
+      // Réserve épuisée : on repart à zéro (sans reprendre les questions de cette partie).
+      var pris = {};
+      liste.forEach(function (q) { pris[cle(q)] = true; });
+      liste = liste.concat(F.melanger(reserve().filter(function (q) { return !pris[cle(q)]; })).slice(0, n - liste.length));
+      dejaVues = [];
+    }
+    ecrireVues(dejaVues.concat(liste.map(cle)));
+    return liste;
+  }
+
   function creer(api) {
     F.viderAnims();
     F.sonActif = function () { return api.params().son !== false; };
@@ -33,7 +75,7 @@
         boutons: [{ id: '10', label: '10 questions', sous: 'environ 5 min' }, { id: '15', label: '15 questions', sous: 'environ 8 min' }, { id: '20', label: '20 questions', sous: 'environ 10 min' }]
       }, '10', 60);
       S.total = window.QUIZ_NB || +n || 10;
-      var liste = F.melanger(QUIZ_QUESTIONS).slice(0, S.total);
+      var liste = choisirQuestions(S.total);
       F.musique(null);
       for (S.num = 1; S.num <= S.total && !L.arrete; S.num++) await question(liste[S.num - 1]);
       if (L.arrete) return;
@@ -151,7 +193,7 @@
     function dessinerTitre(c) {
       var t = F.t - S.t0;
       F.texte(c, 'Le Grand Quiz', 800, 250 + Math.sin(t * 2) * 8, 150, '#ffd166', { contour: '#3a0ca3', epaisseur: 20 });
-      F.texte(c, 'Culture générale · ' + QUIZ_QUESTIONS.length + ' questions en réserve', 800, 370, 40, '#fff', { contour: false });
+      F.texte(c, 'Culture générale · ' + reserve().length + ' questions en réserve', 800, 370, 40, '#fff', { contour: false });
       var n = L.joueurs.length;
       L.joueurs.forEach(function (P, k) {
         var x = 800 - (n - 1) * 130 + k * 260;
