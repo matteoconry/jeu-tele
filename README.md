@@ -23,7 +23,7 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   (4 réponses, 30 s). Bonne réponse = on rejoue, mauvaise = la main passe. Les 6 quartiers généraux donnent une part de leur
   couleur ; cases 🎲 = on relance ; au centre on choisit la catégorie. Avec toutes ses parts, on revient au centre au compte
   exact : l'adversaire choisit la catégorie de la question finale. Partie classique (6 parts), moyenne (4) ou rapide (3).
-  Les autres joueurs peuvent deviner en secret pendant ce temps. 424 questions (`jeux/savoir/questions.js`, facile à enrichir),
+  Les autres joueurs peuvent deviner en secret pendant ce temps. 735 questions (`jeux/savoir/questions.js` et `questions2.js`, faciles à enrichir),
   sans répétition d'une partie à l'autre tant qu'il en reste. Fichier `jeux/savoir/savoir.js`
   (hooks `SAVOIR_PARTS`, `SAVOIR_DE`, `SAVOIR_ETAT`).
 - **Dino Sprint** (1 à 4 joueurs) : course sans fin, un couloir par joueur, mêmes obstacles pour tous.
