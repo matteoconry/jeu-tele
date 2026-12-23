@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 22; // doit être égal à VERSION dans js/console.js
+  var VERSION = 23; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -262,13 +262,13 @@
     }
     // Réponse écrite : envoyée comme un choix {id:'ok', texte}.
     if (ui.saisie) {
-      h += '<div class="saisie"><input maxlength="' + (ui.saisie.max || 60) + '" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="' +
+      h += '<div class="saisie"><input maxlength="' + (ui.saisie.max || 60) + '"' + (ui.saisie.nombre ? ' inputmode="decimal"' : '') + ' autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="' +
         echapper(ui.saisie.indice || 'Ta réponse…') + '"><button class="perso-bouton saisie-ok" disabled>' + echapper(ui.saisie.bouton || 'Envoyer') + '</button></div>';
     }
     if (ui.boutons && ui.boutons.length) {
       h += '<div class="perso-boutons ' + (ui.disposition || 'colonne') + '">';
       ui.boutons.forEach(function (b) {
-        h += '<button class="perso-bouton' + (b.large ? ' large' : '') + '" data-id="' + echapper(b.id) + '"' + (b.desactive ? ' disabled' : '') +
+        h += '<button class="perso-bouton' + (b.large ? ' large' : '') + (b.petit ? ' petit' : '') + '" data-id="' + echapper(b.id) + '"' + (b.desactive ? ' disabled' : '') +
           (b.selMin !== undefined ? ' data-min="' + b.selMin + '"' : '') + (b.selMax !== undefined ? ' data-max="' + b.selMax + '"' : '') +
           (b.couleur || b.encre ? ' style="' + (b.couleur ? 'background:' + b.couleur + ';' : '') + (b.encre ? 'color:' + b.encre : '') + '"' : '') + '>' + echapper(b.label) +
           (b.sous ? '<small>' + echapper(b.sous) + '</small>' : '') + '</button>';

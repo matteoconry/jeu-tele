@@ -364,3 +364,11 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   box-shadow: inset 0 -5px 0 rgba(0,0,0,.25); }
 .tq-attraper:disabled { opacity: .4; }
 .tq-attraper:active:not(:disabled) { transform: scale(.97); }
+
+/* Le Réveillon Fou */
+.perso-bouton.petit { padding: 10px 14px; font-size: 16px; min-height: 0 !important; background: #2b3d66; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.35); grid-column: 1 / -1; flex: none !important; }
+.perso-boutons.compact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.perso-boutons.compact .perso-bouton { min-height: 9vh; font-size: 22px; padding: 10px; }
+.perso-boutons.trois { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.perso-boutons.trois .perso-bouton { min-height: 12vh; font-size: 28px; padding: 8px; }
+.perso-boutons.grille .perso-bouton.large { grid-column: 1 / -1; }
