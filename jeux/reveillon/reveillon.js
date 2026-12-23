@@ -229,6 +229,49 @@ var RF = (function () {
       P.phase = ph; P.phaseT = 0; P.gen++; P.timers = [];
       sieges.forEach(function (s) { s.menu = null; });
     }
+    // ---------- Introduction : le Père Noël présente la soirée (≈ 30 s, l'animateur peut passer) ----------
+    var INTRO = [
+      'Ho ho ho ! Bonsoir à tous, et bienvenue au Réveillon Fou !',
+      'Cette nuit, la grande pendule va tourner de 20 h à 7 h du matin.',
+      'À chaque heure, un nouveau défi : parfois tout seul, parfois en équipe.',
+      'Chaque défi rapporte des points. Le classement s\'affiche après chaque défi.',
+      'À minuit, je passerai déposer des paquets sous le sapin… on les ouvrira à 7 h !',
+      'Au petit matin, j\'annoncerai le grand gagnant. Que la fête commence !'
+    ];
+    var INTRO_PAS = 5;
+    function intro() {
+      changerPhase('intro');
+      S.jouer('grelots');
+      apres(0.8, function () { S.jouer('hoho'); });
+      uiTous(function (s) {
+        return { emoji: '🎅', titre: 'Le Père Noël arrive !', texte: 'Regardez la télé : il vous présente la soirée.', sansHote: true,
+          boutons: s.i === P.hote ? [{ id: 'passer', label: '⏭ Passer l\'intro', petit: true }] : [] };
+      });
+      apres(1.5 + INTRO.length * INTRO_PAS, function () { allerEtape(0); });
+    }
+    function dessinerIntro(c, t) {
+      var T = P.phaseT;
+      D.guirlande(c, t, 0);
+      D.sapin(c, 1700, 960, 520, t);
+      // Le traîneau traverse le ciel, puis le Père Noël entre à pied
+      if (T < 3) D.traineau(c, -400 + T * 900, 260 + Math.sin(T * 3) * 20, 0.9, t);
+      var x = Math.min(520, -300 + Math.max(0, T - 0.8) * 500);
+      var n = Math.max(0, Math.min(INTRO.length - 1, Math.floor((T - 1.5) / INTRO_PAS)));
+      var dansLaPhrase = (T - 1.5) - n * INTRO_PAS;
+      D.pereNoel(c, x, 960, 1.45, t, { salut: T < 2.6 || n === INTRO.length - 1, parle: T > 1.5 && dansLaPhrase < 3.5 });
+      if (T > 1.5) {
+        var z = Math.min(1, dansLaPhrase / 0.3);
+        D.panneau(c, 820, 230, 840, 300, { r: 40 });
+        c.fillStyle = 'rgba(16,30,70,.94)'; c.beginPath(); c.moveTo(860, 470); c.lineTo(740, 560); c.lineTo(950, 490); c.fill();
+        c.save(); c.globalAlpha = z;
+        D.paragraphe(c, INTRO[n], 1240, 380, 760, 56, '#fff', { centre: true });
+        c.restore();
+        // petits points de progression
+        for (var k = 0; k < INTRO.length; k++) { c.fillStyle = k <= n ? D.OR : 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(1240 - (INTRO.length - 1) * 14 + k * 28, 500, 7, 0, 7); c.fill(); }
+      }
+      D.texte(c, 'Le Réveillon Fou', 1240, 140, 72, '#fff', { poids: 700, contour: 10, couleurContour: '#7a1020' });
+    }
+
     function allerEtape(n) {
       if (P.inst && P.inst.fin) { try { P.inst.fin(); } catch (e) { console.error(e); } }
       P.inst = null; P.defi = null; P.equipes = null;
@@ -398,11 +441,12 @@ var RF = (function () {
       }
       if (m.t === 'choix' && s.ui && m.cle !== s.ui.cle) return; // ancien écran
       if (P.phase === 'accueil' && m.t === 'choix' && s.i === P.hote) {
-        if (m.id === 'lancer') { allerEtape(window.REVEILLON_DEFI ? Math.max(0, PROGRAMME.map(function (p) { return p.id; }).indexOf(window.REVEILLON_DEFI)) : 0); }
+        if (m.id === 'lancer') { if (window.REVEILLON_DEFI) allerEtape(Math.max(0, PROGRAMME.map(function (p) { return p.id; }).indexOf(window.REVEILLON_DEFI))); else intro(); }
         else if (m.id === 'aide') menuHote(s, 'aide');
         else if (m.id === 'aller') menuHote(s, 'aller');
         return;
       }
+      if (P.phase === 'intro' && m.t === 'choix' && m.id === 'passer' && s.i === P.hote) { allerEtape(0); return; }
       if (P.phase === 'regle' && m.t === 'choix' && m.id === 'pret') { marquerPret(s); return; }
       if (P.phase === 'bilan' && m.t === 'choix' && m.id === 'suite' && s.i === P.hote) { allerEtape(P.etape + 1); return; }
       if (P.phase === 'finale' && m.t === 'choix' && s.i === P.hote) {
@@ -605,12 +649,13 @@ var RF = (function () {
       var t = P.tReel;
       D.debut(c, W, H);
       var plein = P.phase === 'defi' && P.inst && P.inst.plein;
-      D.fond(c, W, H, t, dtReel, { voile: P.phase === 'defi' || P.phase === 'bilan' || P.phase === 'regle' ? (P.inst && P.inst.voile !== undefined ? P.inst.voile : 0.35) : 0, neigeForte: P.phase === 'accueil' || P.phase === 'finale' });
+      D.fond(c, W, H, t, dtReel, { voile: P.phase === 'defi' || P.phase === 'bilan' || P.phase === 'regle' ? (P.inst && P.inst.voile !== undefined ? P.inst.voile : 0.35) : 0, neigeForte: P.phase === 'accueil' || P.phase === 'finale' || P.phase === 'intro' });
       if (P.phase === 'accueil') dessinerAccueil(c, t);
       else if (P.phase === 'pendule') dessinerPendule(c, t);
       else if (P.phase === 'regle') dessinerRegle(c, t);
       else if (P.phase === 'bilan') dessinerBilan(c, t);
       else if (P.phase === 'finale') dessinerFinale(c, t);
+      else if (P.phase === 'intro') dessinerIntro(c, t);
       else if (P.phase === 'defi' && P.inst) {
         if (!plein) entete(c, P.defi.nom, P.inst.sousTitre ? P.inst.sousTitre() : FORMATS[P.defi.format].emoji + ' ' + FORMATS[P.defi.format].nom);
         if (P.inst.dessiner) P.inst.dessiner(c, t);
