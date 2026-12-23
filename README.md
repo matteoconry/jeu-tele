@@ -11,11 +11,11 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Le Réveillon Fou** (1 à 6 joueurs, jeu de Noël original) : une longue soirée qui enchaîne 11 défis pendant qu'une pendule
   avance de 20 h à 7 h : Qui de nous, grand quiz en duos, dessine et devine 3v3, juste prix (prix réels sourcés),
   passage du Père Noël à minuit (paquets bonus/malus), duels d'adresse avec paris, baratineur, mimes, blind test de
-  mélodies du domaine public (jouées par la télé), mini-jeux 3v3 (moutons, intrus, ballon), montée du sapin, puis les
+  mélodies du domaine public (jouées par la télé), le Mot Mystère en 3v3 (trouver un mot lettre par lettre, 2 manches gagnantes), montée du sapin, puis les
   cadeaux de 7 h et le podium annoncé par le Père Noël. Des lutins-robots tiennent les places vides et on peut rejoindre
   à tout moment. Le premier téléphone connecté est l'animateur (pause, passer, aller à un défi, joueurs à aider). Fichiers
   `jeux/reveillon/` : `contenu.js` (questions, mots, prix, histoires : facile à modifier), `musique.js`, `decor.js`,
-  `reveillon.js` (moteur), `defis1.js`, `defis2.js`, `jeu.js`. Hooks de test : `REVEILLON_VITESSE`, `REVEILLON_DEFI`,
+  `reveillon.js` (moteur), `defis1.js`, `defis2.js`, `motus.js`, `jeu.js`. Hooks de test : `REVEILLON_VITESSE`, `REVEILLON_DEFI`,
   `reveillonEtat()`.
 - **Fiesta Royale** (2 à 4 joueurs) : jeu de plateau autour d'un château, dans une prairie entourée de forêt. Dé de 1 à 10,
   cases bonus (+3), pièges (−3), surprises, duels, étoiles à acheter (20 pièces d'or), un raccourci par le château, un mini-jeu
