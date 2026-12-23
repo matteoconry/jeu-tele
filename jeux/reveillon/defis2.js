@@ -12,23 +12,21 @@
   // =====================================================================
   RF.definir('baratin', {
     nom: 'Le Baratineur', emoji: '🎤', format: 'tous',
-    regle: 'Ton téléphone te dit VRAI (une histoire vraie à raconter) ou BARATIN (une histoire à inventer). Chacun raconte la sienne, les autres votent : vrai ou baratin ?',
+    regle: 'Chacun reçoit une histoire toute prête sur son téléphone : VRAIE ou BARATIN (inventée). Raconte-la à ta façon, les autres votent : vrai ou baratin ?',
     points: '50 points par personne piégée, 50 par vote juste',
     creer: function (R) {
       var K = R.K, roles = {}, ordre = R.melanger([0, 1, 2, 3, 4, 5]), n = -1, phase = 'prepa', tFin = 0, votes = {}, prets = {}, tReveal = 0;
       var types = R.melanger(['vrai', 'vrai', 'vrai', 'baratin', 'baratin', 'baratin']);
-      var vraies = R.piocher('vrai', K.vrai, 6, function (x) { return x.titre; }), fausses = R.melanger(K.baratinRobots), themes = R.melanger(K.baratinThemes);
+      var vraies = R.piocher('vrai', K.vrai, 6, function (x) { return x.titre; }), fausses = R.piocher('baratin', K.baratinRobots, 6, function (x) { return x.titre; });
       R.sieges.forEach(function (s, k) {
         var t = types[k];
-        roles[s.i] = { type: t, histoire: t === 'vrai' ? vraies[k] : (R.estBot(s) ? fausses[k] : null), theme: t === 'baratin' ? themes[k] : null };
+        roles[s.i] = { type: t, histoire: t === 'vrai' ? vraies[k] : fausses[k] };
       });
       function conteur() { return R.sieges[ordre[n]]; }
       function ecranPrepa(s) {
         var r = roles[s.i];
         if (r.type === 'vrai') return { emoji: '🟢', titre: 'VRAI : ' + r.histoire.titre, texte: r.histoire.texte + ' Raconte-la avec tes mots, comme si tu y croyais à peine !', boutons: [{ id: 'pret', label: '👍 Je suis prêt' }], fond: 'linear-gradient(180deg,#0f3d2a,#14532d)' };
-        if (!r.histoire && !r.theme) r.theme = R.choisir(K.baratinThemes);
-        var th = r.theme || { theme: r.histoire.titre, idees: [] };
-        return { emoji: '🔴', titre: 'BARATIN', texte: 'Invente une histoire sur : « ' + th.theme + ' ». Idées : ' + th.idees.join(' · ') + '. Donne des détails précis (date, lieu, chiffre) : ça fait vrai !', boutons: [{ id: 'pret', label: '👍 Je suis prêt' }], fond: 'linear-gradient(180deg,#4a1020,#6b1428)' };
+        return { emoji: '🔴', titre: 'BARATIN : ' + r.histoire.titre, texte: r.histoire.texte + ' C\'est faux, mais raconte-la comme si c\'était vrai ! Ajoute des détails à ta façon.', boutons: [{ id: 'pret', label: '👍 Je suis prêt' }], fond: 'linear-gradient(180deg,#4a1020,#6b1428)' };
       }
       function prepa() {
         phase = 'prepa'; tFin = R.t + 60; prets = {};
@@ -42,12 +40,10 @@
         if (n >= 6) { R.fin(); return; }
         phase = 'raconte'; tFin = R.t + 45; votes = {};
         var c = conteur(), r = roles[c.i];
-        // Un humain parti pendant la préparation : son lutin raconte une histoire écrite.
-        if (R.estBot(c) && !r.histoire) r.histoire = r.type === 'vrai' ? R.choisir(K.vrai) : fausses[6 + (n % 4)] || fausses[0];
         R.son('cloche');
         R.sieges.forEach(function (s) {
           if (s === c) {
-            var u = ecranPrepa(s); u.titre = 'À toi de raconter !'; u.texte = (r.type === 'vrai' ? '🟢 VRAI : ' + r.histoire.texte : '🔴 BARATIN : invente sur « ' + (r.theme ? r.theme.theme : '') + ' »') + ' Tu as 45 secondes.';
+            var u = ecranPrepa(s); u.titre = 'À toi de raconter !'; u.texte = (r.type === 'vrai' ? '🟢 VRAI : ' : '🔴 BARATIN : ') + r.histoire.texte + ' Tu as 45 secondes.';
             u.boutons = [{ id: 'fini', label: '✅ J\'ai fini' }]; R.ui(s, u);
           } else R.ui(s, { emoji: '👂', titre: 'Écoute ' + c.nom, texte: 'Vrai ou baratin ? Tu voteras juste après.' });
         });
@@ -573,7 +569,7 @@
   RF.definir('cadeaux', {
     nom: 'Les cadeaux', emoji: '🎁', format: 'solo', sansBilan: true,
     regle: 'Les 6 paquets du Père Noël ! Du dernier au premier du classement, chacun en choisit un : bonus, malus… ou vol de points !',
-    points: 'Jusqu\'à 300 points de bonus',
+    points: 'De +500 à −400 points, ou un vol de 300',
     creer: function (R) {
       var contenu = R.melanger(R.K.paquets), ouverts = {}, ordre = R.sieges.slice().sort(function (a, b) { return a.score - b.score; });
       var n = -1, phase = 'attente', tOuvre = 0, choisi = -1, msg = '';
@@ -599,7 +595,7 @@
           if (c.type === 'vol') {
             phase = 'vol';
             var cibles = R.sieges.filter(function (o) { return o !== s; });
-            R.ui(s, { emoji: '🦹', titre: 'Vol de 200 points !', texte: 'À qui veux-tu les prendre ?', disposition: 'grille', boutons: cibles.map(function (o) { return { id: 'v' + o.i, label: o.nom + ' (' + o.score + ')', couleur: o.couleur, encre: '#000' }; }) });
+            R.ui(s, { emoji: '🦹', titre: 'Vol de ' + c.valeur + ' points !', texte: 'À qui veux-tu les prendre ?', disposition: 'grille', boutons: cibles.map(function (o) { return { id: 'v' + o.i, label: o.nom + ' (' + o.score + ')', couleur: o.couleur, encre: '#000' }; }) });
             if (R.estBot(s)) R.apres(2.5, function () { if (phase === 'vol') voler(s, cibles.sort(function (a, b) { return b.score - a.score; })[0]); });
             R.apres(20, function () { if (phase === 'vol') voler(s, cibles.sort(function (a, b) { return b.score - a.score; })[0]); });
           } else {
@@ -614,7 +610,7 @@
       }
       function voler(s, cible) {
         if (phase !== 'vol') return;
-        var v = Math.min(200, cible.score);
+        var v = Math.min(R.K.paquets.filter(function (p) { return p.type === 'vol'; })[0].valeur, cible.score);
         R.gagner(cible, -v); R.gagner(s, v);
         msg = s.nom + ' vole ' + v + ' points à ' + cible.nom + ' !';
         R.son('whoosh');

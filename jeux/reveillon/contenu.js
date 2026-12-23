@@ -160,7 +160,7 @@ var RF_CONTENU = {
     { titre: 'La trêve de Noël', texte: 'À Noël 1914, en pleine guerre, des soldats anglais et allemands sont sortis des tranchées pour échanger des cadeaux et jouer au football.' },
     { titre: 'Les rennes du Père Noël', texte: 'Les rennes mâles perdent leurs bois au début de l\'hiver : les rennes qui ont encore leurs bois à Noël sont donc plutôt des femelles.' }
   ],
-  // Histoires inventées (racontées seulement par les robots).
+  // Histoires inventées : données toutes prêtes aux joueurs (et lutins) qui tirent BARATIN.
   baratinRobots: [
     { titre: 'Le citoyen d\'honneur', texte: 'Le Père Noël a été nommé citoyen d\'honneur de la ville de Lyon en 1987, avec une vraie médaille remise par le maire.' },
     { titre: 'Les pingouins de Noël', texte: 'Les manchots de l\'Antarctique changent légèrement de couleur en décembre : leur ventre devient un peu doré avec la lumière de l\'été austral.' },
@@ -171,7 +171,15 @@ var RF_CONTENU = {
     { titre: 'Le chewing-gum bordelais', texte: 'Le chewing-gum a été inventé par un pâtissier de Bordeaux en 1802, qui mâchait de la résine de pin sucrée.' },
     { titre: 'Les kangourous du Père Noël', texte: 'En Australie, lors des grands défilés officiels, le Père Noël arrive dans une calèche tirée par six kangourous dressés.' },
     { titre: 'La loi des huîtres', texte: 'En Bretagne, une vieille loi toujours en vigueur interdit de manger des huîtres le 25 décembre avant midi.' },
-    { titre: 'Les dents du dauphin', texte: 'Les dauphins perdent toutes leurs dents chaque hiver et elles repoussent au printemps.' }
+    { titre: 'Les dents du dauphin', texte: 'Les dauphins perdent toutes leurs dents chaque hiver et elles repoussent au printemps.' },
+    { titre: 'Le sapin de la tour Eiffel', texte: 'Chaque année depuis 1958, un sapin de 20 mètres est hissé au sommet de la tour Eiffel dans la nuit du 24 décembre, puis redescendu le 26.' },
+    { titre: 'La bûche du pont de Brest', texte: 'En 2004, des pâtissiers de Brest ont fabriqué une bûche de Noël de plus d\'un kilomètre, posée tout le long du pont de Recouvrance.' },
+    { titre: 'Le siège du Père Noël', texte: 'Au Danemark, le Père Noël a un siège officiel au Parlement : chaque 24 décembre, un comédien vient s\'y asseoir pour une séance spéciale.' },
+    { titre: 'Les marrons interdits', texte: 'Louis XIV détestait tellement les marrons qu\'il en avait interdit la vente à Versailles pendant tout le mois de décembre.' },
+    { titre: 'Le hibou facteur', texte: 'En Finlande, au village du Père Noël, un hibou dressé apporte chaque matin les lettres des enfants jusqu\'au bureau du Père Noël.' },
+    { titre: 'L\'oie graciée', texte: 'En France, depuis 1975, le président de la République gracie chaque année une oie dans les jardins de l\'Élysée, le 20 décembre.' },
+    { titre: 'La guirlande de l\'espace', texte: 'En 2015, des astronautes ont accroché une guirlande lumineuse autour de la Station spatiale internationale : on pouvait la voir à l\'œil nu le soir de Noël.' },
+    { titre: 'La clémentine sous l\'assiette', texte: 'En Corse, la tradition veut qu\'on cache une clémentine sous chaque assiette le 24 au soir : celui qui trouve la plus grosse fait la vaisselle.' }
   ],
   // Thèmes pour les joueurs qui tirent BARATIN.
   baratinThemes: [
@@ -190,12 +198,12 @@ var RF_CONTENU = {
   // ---------- 7 h · Les paquets du Père Noël ----------
   // type : bonus (+), malus (-), vol (prend des points à un joueur au choix)
   paquets: [
-    { type: 'bonus', valeur: 300, texte: '+300 points', emoji: '🌟' },
-    { type: 'bonus', valeur: 150, texte: '+150 points', emoji: '🍫' },
+    { type: 'bonus', valeur: 500, texte: '+500 points', emoji: '🌟' },
+    { type: 'bonus', valeur: 300, texte: '+300 points', emoji: '🍫' },
     { type: 'bonus', valeur: 100, texte: '+100 points', emoji: '🧦' },
-    { type: 'malus', valeur: -100, texte: '−100 points', emoji: '🪨' },
-    { type: 'malus', valeur: -150, texte: '−150 points', emoji: '🧅' },
-    { type: 'vol', valeur: 200, texte: 'Vol de 200 points', emoji: '🦹' }
+    { type: 'malus', valeur: -200, texte: '−200 points', emoji: '🪨' },
+    { type: 'malus', valeur: -400, texte: '−400 points', emoji: '🧅' },
+    { type: 'vol', valeur: 300, texte: 'Vol de 300 points', emoji: '🦹' }
   ],
 
   // Noms des lutins qui remplacent les joueurs absents.
