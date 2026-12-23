@@ -537,6 +537,7 @@
         if (d >= 3) { R.fin(); return; }
         jeu = JEUX_DUEL[d]; paire = R.equipes[d]; A = R.sieges[paire.membres[0]]; B = R.sieges[paire.membres[1]];
         phase = 'pari'; paris = {}; gagnant = null; tPhase = R.t; st = {};
+        R.voix('duel_' + jeu.id);
         R.sieges.forEach(function (s) {
           if (s === A || s === B) R.ui(s, { emoji: jeu.emoji, titre: 'Tu joues : ' + jeu.nom, texte: 'Contre ' + (s === A ? B : A).nom + '. ' + jeu.regle });
           else {

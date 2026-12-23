@@ -216,7 +216,52 @@ var RF_SON = (function () {
     try { SONS[nom](ctx.currentTime + 0.01); } catch (e) {}
   }
 
+  // ---------- Voix du Père Noël (fichiers jeux/reveillon/voix/<cle>.mp3, joués à la suite) ----------
+  var voixCache = {}, voixFile = [], voixSource = null, voixCoupeFond = false, voixFin = 0;
+  function chargerVoix(cle) {
+    if (voixCache[cle]) return voixCache[cle];
+    if (!demarrer() || !window.fetch) return Promise.reject(new Error('pas de son'));
+    voixCache[cle] = fetch('jeux/reveillon/voix/' + cle + '.mp3').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(function (a) { return new Promise(function (ok, ko) { ctx.decodeAudioData(a, ok, ko); }); });
+    voixCache[cle].catch(function () { delete voixCache[cle]; });
+    return voixCache[cle];
+  }
+  function voixSuivante() {
+    if (voixSource || !voixFile.length) {
+      if (!voixSource && !voixFile.length && voixCoupeFond) { voixCoupeFond = false; couperFond(false); }
+      return;
+    }
+    var cle = voixFile.shift();
+    if (!ctx || ctx.state !== 'running') { voixSuivante.saute = (voixSuivante.saute || 0) + 1; if (voixFile.length) voixSuivante(); else if (voixCoupeFond) { voixCoupeFond = false; couperFond(false); } return; }
+    voixSource = { attente: true };
+    var moi = voixSource;
+    chargerVoix(cle).then(function (buf) {
+      if (voixSource !== moi) return;
+      if (!fondCoupe) { voixCoupeFond = true; couperFond(true); }
+      var src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = 1.0; src.buffer = buf; src.connect(g); g.connect(ctx.destination);
+      src.onended = function () { if (voixSource === moi) { voixSource = null; voixSuivante(); } };
+      moi.src = src; voixFin = ctx.currentTime + buf.duration;
+      src.start();
+    }).catch(function () { if (voixSource === moi) { voixSource = null; voixSuivante(); } });
+  }
+  function voix(cle, oPas) {
+    if (!actif()) return;
+    if (oPas && oPas.seule) arreterVoix();
+    voixFile.push(cle); voixSuivante();
+  }
+  function arreterVoix() {
+    voixFile = [];
+    var v = voixSource; voixSource = null;
+    if (v && v.src) { try { v.src.stop(); } catch (e) {} }
+    if (voixCoupeFond) { voixCoupeFond = false; couperFond(false); }
+  }
+
   return {
+    voix: voix,
+    arreterVoix: arreterVoix,
+    prechargerVoix: function (cle) { if (actif()) chargerVoix(cle).catch(function () {}); },
+    voixEnCours: function () { return !!voixSource || voixFile.length > 0; },
     regler: function (fn) { actif = fn; },
     jouer: jouer,
     jouerAir: jouerAir,

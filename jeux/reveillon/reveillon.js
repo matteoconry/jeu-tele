@@ -216,6 +216,7 @@ var RF = (function () {
       get hote() { return P.hote; },
       melanger: melanger, choisir: choisir, hasard: hasard, piocher: piocher, marquer: marquer,
       son: function (n) { S.jouer(n); },
+      voix: function (c) { S.voix(c); },
       toast: api.toast,
       vibrer: function (s, ms) { var j = jDe(s); if (j && j.conn) api.envoyer(j, { t: 'vibre', ms: ms || 60 }); },
       fin: function () { finDefi(); },
@@ -240,10 +241,12 @@ var RF = (function () {
       changerPhase('pendule');
       S.jouer('pendule');
       uiTous(function () { return { emoji: '🕰️', titre: heureTexte(PROGRAMME[n].h) + ' !', texte: 'Regarde la télé…' }; });
+      S.prechargerVoix('regle_' + PROGRAMME[n].id);
       apres(4.2, regle);
     }
     function regle() {
       var d = P.defi;
+      S.voix('regle_' + d.id, { seule: true });
       if (d.format === 'anim') { lancerDefi(); return; }
       P.equipes = composer(d.format);
       changerPhase('regle');
@@ -269,7 +272,8 @@ var RF = (function () {
     }
     function verifierPrets() {
       if (P.phase !== 'regle') return;
-      var tous = sieges.every(function (s) { return P.pretes[s.i] || estBot(s) && P.phaseT > 4; });
+      // On laisse le Père Noël finir de lire la règle (sauf si le son est bloqué : 45 s au plus).
+      var tous = sieges.every(function (s) { return P.pretes[s.i] || estBot(s) && P.phaseT > 4; }) && (!S.voixEnCours() || P.phaseT > 45);
       if (tous && !P.lancement) { P.lancement = true; apres(1.0, function () { P.lancement = false; lancerDefi(); }); }
     }
     function lancerDefi() {
@@ -289,6 +293,8 @@ var RF = (function () {
       changerPhase('bilan');
       P.bilanDefi = P.defi;
       S.jouer('applaudir');
+      var com = commentaire();
+      apres(1.6, function () { S.voix(com); });
       uiTous(function (s) {
         var g = P.gains[s.i];
         return { emoji: g > 0 ? '🎉' : '🎄', titre: (g > 0 ? '+' + g : g) + ' points', texte: 'Tu es ' + rangDe(s) + (rangDe(s) === 1 ? 'er' : 'e') + ' avec ' + s.score + ' points.',
@@ -297,12 +303,28 @@ var RF = (function () {
       apres(11, function () { allerEtape(P.etape + 1); });
       void inst;
     }
+    // Petit mot du Père Noël au bilan (phrases générales : les prénoms s'affichent à l'écran).
+    function commentaire() {
+      var cl = sieges.slice().sort(function (a, b) { return b.score - a.score; });
+      var premierAvant = -1;
+      if (P.rangsAvant) P.rangsAvant.forEach(function (r, i) { if (r === 1 && premierAvant < 0) premierAvant = i; });
+      var suivant = PROGRAMME[P.etape + 1];
+      if (suivant && suivant.id === 'cadeaux') return 'bilan_avantcadeaux';
+      if (premierAvant >= 0 && cl[0].i !== premierAvant && cl[0].score > cl[1].score && P.etape > 0) return 'bilan_nouveau';
+      if (cl[0].score - cl[1].score < 100 && cl[0].score > 0) return 'bilan_serre';
+      if (cl[0].score - cl[1].score > 600) return 'bilan_large';
+      if (P.etape === 5) return 'bilan_moitie';
+      return choisir(['bilan_bravo', 'bilan_dernier', 'bilan_bravo']);
+    }
     function finale() {
       changerPhase('finale');
       P.etape = PROGRAMME.length - 1;
       P.classement = sieges.slice().sort(function (a, b) { return b.score - a.score; });
       S.couperFond(true);
       S.jouer('hoho');
+      apres(0.4, function () { S.voix('finale_1', { seule: true }); });
+      apres(3.0, function () { S.voix('finale_2'); });
+      apres(6.2, function () { S.voix('finale_3'); });
       apres(3.2, function () { S.jouer('tambour'); });
       apres(5.6, function () { S.jouer('fanfare'); P.confettis.lancer(220); });
       apres(9, function () { S.jouer('applaudir'); P.confettis.lancer(120); });
@@ -349,7 +371,7 @@ var RF = (function () {
     function actionHote(s, id) {
       if (id === '__h_retour') { s.menu = null; renvoyer(s); return; }
       if (id === '__h_pause') { mettrePause(!P.pause); menuHote(s); return; }
-      if (id === '__h_go') { s.menu = null; if (P.phase === 'regle') lancerDefi(); else renvoyer(s); return; }
+      if (id === '__h_go') { s.menu = null; if (P.phase === 'regle') { S.arreterVoix(); lancerDefi(); } else renvoyer(s); return; }
       if (id === '__h_passer') { s.menu = null; if (P.pause) mettrePause(false); if (P.phase === 'defi') finDefi(); else allerEtape(P.etape + 1); return; }
       if (id === '__h_aller') { menuHote(s, 'aller'); return; }
       if (id === '__h_aide') { menuHote(s, 'aide'); return; }
