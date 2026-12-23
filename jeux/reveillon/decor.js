@@ -262,7 +262,8 @@ var RF_DECOR = (function () {
     for (x = x0; x < v.x + v.w + pas; x += pas) {
       for (var j = 1; j < 6; j++, k++) {
         var p = j / 6, bx = x + pas * p, by = y + 8 + (1 - Math.pow(2 * p - 1, 2)) * 31 + 6;
-        var col = COULEURS_GUIRLANDE[(k + Math.floor(x / pas)) % COULEURS_GUIRLANDE.length];
+        // x peut être négatif quand l'écran est plus large que 16:9 : modulo toujours positif.
+        var nc = COULEURS_GUIRLANDE.length, col = COULEURS_GUIRLANDE[(((k + Math.floor(x / pas)) % nc) + nc) % nc];
         var on = Math.sin(t * 3 + k * 1.7) > -0.3;
         if (on) { c.fillStyle = D.alpha(col, 0.25); c.beginPath(); c.arc(bx, by + 10, 18, 0, 7); c.fill(); }
         c.fillStyle = on ? col : D.assombrir(col, 0.55);
