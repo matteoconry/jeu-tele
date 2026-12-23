@@ -238,7 +238,7 @@ var RF = (function () {
       'À minuit, je passerai déposer des paquets sous le sapin… on les ouvrira à 7 h !',
       'Au petit matin, j\'annoncerai le grand gagnant. Que la fête commence !'
     ];
-    var INTRO_PAS = 6.3;
+    var INTRO_PAS = 7.5;
     function intro() {
       changerPhase('intro');
       S.jouer('grelots');
