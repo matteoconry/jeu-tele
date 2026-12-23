@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 23; // doit être égal à VERSION dans js/console.js
+  var VERSION = 24; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -222,6 +222,13 @@
       return;
     }
     if (window.TraqueTel) TraqueTel.arreter();
+    // Concours de grimaces (js/grimace-tel.js) : appareil photo frontal, aperçu, valider.
+    if (ui && ui.photo && window.GrimaceTel) {
+      $('perso').style.background = ui.fond || '';
+      if (!GrimaceTel.garder($('perso'), ui)) GrimaceTel.afficher($('perso'), ui, envoyer, vibrer);
+      return;
+    }
+    if (window.GrimaceTel) GrimaceTel.arreter();
     $('perso').style.justifyContent = ui && (ui.bac || ui.bascules || ui.saisie || ui.manuel) ? 'flex-start' : '';
     if (!ui) { $('perso').innerHTML = '<div class="perso-texte">Prépare-toi…</div>'; return; }
     var h = '';
