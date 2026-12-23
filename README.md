@@ -15,7 +15,7 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   cadeaux de 7 h et le podium annoncé par le Père Noël. Des lutins-robots tiennent les places vides et on peut rejoindre
   à tout moment. Le premier téléphone connecté est l'animateur (pause, passer, aller à un défi, joueurs à aider). Fichiers
   `jeux/reveillon/` : `contenu.js` (questions, mots, prix, histoires : facile à modifier), `musique.js`, `decor.js`,
-  `reveillon.js` (moteur), `defis1.js`, `defis2.js`, `motus.js`, `grimaces.js` (+ téléphone `js/grimace-tel.js`), `jeu.js`. Hooks de test : `REVEILLON_VITESSE`, `REVEILLON_DEFI`,
+  `reveillon.js` (moteur), `defis1.js`, `defis2.js`, `motus.js`, `grimaces.js` (+ téléphone `js/grimace-tel.js`), `jeu.js`. Voix du Père Noël : `voix/*.mp3` (règles avant chaque défi, petit mot au bilan, finale). Hooks de test : `REVEILLON_VITESSE`, `REVEILLON_DEFI`,
   `reveillonEtat()`.
 - **Fiesta Royale** (2 à 4 joueurs) : jeu de plateau autour d'un château, dans une prairie entourée de forêt. Dé de 1 à 10,
   cases bonus (+3), pièges (−3), surprises, duels, étoiles à acheter (20 pièces d'or), un raccourci par le château, un mini-jeu
