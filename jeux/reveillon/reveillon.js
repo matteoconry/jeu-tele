@@ -238,11 +238,12 @@ var RF = (function () {
       'À minuit, je passerai déposer des paquets sous le sapin… on les ouvrira à 7 h !',
       'Au petit matin, j\'annoncerai le grand gagnant. Que la fête commence !'
     ];
-    var INTRO_PAS = 5;
+    var INTRO_PAS = 6.3;
     function intro() {
       changerPhase('intro');
       S.jouer('grelots');
       apres(0.8, function () { S.jouer('hoho'); });
+      INTRO.forEach(function (x, k) { S.prechargerVoix('intro_' + (k + 1)); apres(1.5 + k * INTRO_PAS, function () { S.voix('intro_' + (k + 1), { seule: true }); }); });
       uiTous(function (s) {
         return { emoji: '🎅', titre: 'Le Père Noël arrive !', texte: 'Regardez la télé : il vous présente la soirée.', sansHote: true,
           boutons: s.i === P.hote ? [{ id: 'passer', label: '⏭ Passer l\'intro', petit: true }] : [] };
@@ -446,7 +447,7 @@ var RF = (function () {
         else if (m.id === 'aller') menuHote(s, 'aller');
         return;
       }
-      if (P.phase === 'intro' && m.t === 'choix' && m.id === 'passer' && s.i === P.hote) { allerEtape(0); return; }
+      if (P.phase === 'intro' && m.t === 'choix' && m.id === 'passer' && s.i === P.hote) { S.arreterVoix(); allerEtape(0); return; }
       if (P.phase === 'regle' && m.t === 'choix' && m.id === 'pret') { marquerPret(s); return; }
       if (P.phase === 'bilan' && m.t === 'choix' && m.id === 'suite' && s.i === P.hote) { allerEtape(P.etape + 1); return; }
       if (P.phase === 'finale' && m.t === 'choix' && s.i === P.hote) {

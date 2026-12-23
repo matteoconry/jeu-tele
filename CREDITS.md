@@ -39,4 +39,4 @@ Texte de la licence : https://creativecommons.org/publicdomain/zero/1.0/
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) (Google Fonts), licence SIL Open Font License 1.1.
 
 ## Le Réveillon Fou : voix du Père Noël
-- Fichiers `jeux/reveillon/voix/*.mp3` générés avec [Piper](https://github.com/rhasspy/piper) (MIT), voix française « gilles » (jeu de données French Single Speaker Speech Dataset, licence CC0), rendue plus grave avec ffmpeg. Textes dans `jeux/reveillon/voix/textes.json`.
+- Fichiers `jeux/reveillon/voix/*.mp3` générés avec [Coqui TTS](https://github.com/idiap/coqui-ai-TTS) (MPL 2.0), modèle `tts_models/fr/css10/vits` (licence BSD-3-Clause, voix du jeu de données CSS10 français, issu de livres audio LibriVox du domaine public), un peu plus grave avec ffmpeg. Textes dans `jeux/reveillon/voix/textes.json`.
