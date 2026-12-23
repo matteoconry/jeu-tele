@@ -71,7 +71,7 @@ var RF = (function () {
       t: 0, tReel: 0, phase: 'accueil', phaseT: 0, gen: 0, pause: false,
       etape: -1, defi: null, inst: null, timers: [], hote: -1, compteur: 0,
       equipes: null, gains: [0, 0, 0, 0, 0, 0], pretes: {}, confettis: new D.Confettis(), fini: false,
-      historiqueDuos: null, rangsAvant: null
+      historiqueDuos: null, rangsAvant: null, court: false
     };
     S.regler(function () { return api.params().son; });
     S.demarrer();
@@ -214,6 +214,7 @@ var RF = (function () {
       estBot: estBot, connecte: connecte, equipeDe: equipeDe,
       get equipes() { return P.equipes; },
       get hote() { return P.hote; },
+      get court() { return P.court; },
       melanger: melanger, choisir: choisir, hasard: hasard, piocher: piocher, marquer: marquer,
       son: function (n) { S.jouer(n); },
       voix: function (c) { S.voix(c); },
@@ -285,23 +286,26 @@ var RF = (function () {
       changerPhase('pendule');
       S.jouer('pendule');
       uiTous(function () { return { emoji: '🕰️', titre: heureTexte(PROGRAMME[n].h) + ' !', texte: 'Regarde la télé…' }; });
-      S.prechargerVoix('regle_' + PROGRAMME[n].id);
+      S.prechargerVoix(cleVoixRegle(DEFIS[PROGRAMME[n].id]));
       apres(4.2, regle);
     }
+    // Version courte : certains défis ont une règle (et une voix) à eux.
+    function regleDe(d) { return (P.court && d.regleCourte) || d.regle; }
+    function cleVoixRegle(d) { return 'regle_' + d.id + (P.court && d.voixCourte ? '_court' : ''); }
     function regle() {
       var d = P.defi;
-      S.voix('regle_' + d.id, { seule: true });
+      S.voix(cleVoixRegle(d), { seule: true });
       if (d.format === 'anim') { lancerDefi(); return; }
       P.equipes = composer(d.format);
       changerPhase('regle');
       P.pretes = {};
       uiTous(function (s) {
-        var e = equipeDe(s), txt = d.regle;
+        var e = equipeDe(s), regleTxt = regleDe(d), txt = regleTxt;
         if (e) {
           var autres = e.membres.filter(function (k) { return k !== s.i; }).map(function (k) { return sieges[k].nom; });
-          txt = (d.format === 'paires' ? 'Ton adversaire : ' : 'Tu joues avec ' ) + autres.join(' et ') + '.\n' + d.regle;
-          if (d.format === 'paires') txt = 'Ton adversaire : ' + sieges[e.membres[0] === s.i ? e.membres[1] : e.membres[0]].nom + '. ' + d.regle;
-          else txt = (e.nom + ' : tu joues avec ' + autres.join(' et ') + '. ') + d.regle;
+          txt = (d.format === 'paires' ? 'Ton adversaire : ' : 'Tu joues avec ' ) + autres.join(' et ') + '.\n' + regleTxt;
+          if (d.format === 'paires') txt = 'Ton adversaire : ' + sieges[e.membres[0] === s.i ? e.membres[1] : e.membres[0]].nom + '. ' + regleTxt;
+          else txt = (e.nom + ' : tu joues avec ' + autres.join(' et ') + '. ') + regleTxt;
         }
         return { emoji: d.emoji, titre: d.nom, texte: txt, boutons: [{ id: 'pret', label: '✅ Prêt !' }], disposition: 'geant' };
       });
@@ -383,7 +387,7 @@ var RF = (function () {
       changerPhase('accueil');
       uiTous(function (s) {
         if (s.i === P.hote) return { emoji: '🎄', titre: 'Le Réveillon Fou', texte: 'Tu es l\'animateur. Quand tout le monde est là, lance la soirée ! Les places vides seront tenues par des lutins.',
-          boutons: [{ id: 'lancer', label: '🎄 Lancer la soirée' }, { id: 'aide', label: '🤝 Joueurs à aider' }, { id: 'aller', label: '🎯 Commencer à un défi précis' }], sansHote: true };
+          boutons: [{ id: 'lancer', label: '🎄 Soirée complète', sous: 'environ 1 h 15' }, { id: 'lancer_court', label: '⚡ Version courte', sous: 'environ 45 min' }, { id: 'aide', label: '🤝 Joueurs à aider' }, { id: 'aller', label: '🎯 Commencer à un défi précis' }], sansHote: true };
         return { emoji: '🎄', titre: 'Bienvenue ' + s.nom + ' !', texte: 'Tu es bien installé à la table. L\'animateur va lancer la soirée.' };
       });
     }
@@ -442,7 +446,7 @@ var RF = (function () {
       }
       if (m.t === 'choix' && s.ui && m.cle !== s.ui.cle) return; // ancien écran
       if (P.phase === 'accueil' && m.t === 'choix' && s.i === P.hote) {
-        if (m.id === 'lancer') { if (window.REVEILLON_DEFI) allerEtape(Math.max(0, PROGRAMME.map(function (p) { return p.id; }).indexOf(window.REVEILLON_DEFI))); else intro(); }
+        if (m.id === 'lancer' || m.id === 'lancer_court') { P.court = m.id === 'lancer_court'; if (window.REVEILLON_DEFI) allerEtape(Math.max(0, PROGRAMME.map(function (p) { return p.id; }).indexOf(window.REVEILLON_DEFI))); else intro(); }
         else if (m.id === 'aide') menuHote(s, 'aide');
         else if (m.id === 'aller') menuHote(s, 'aller');
         return;
@@ -554,7 +558,7 @@ var RF = (function () {
       var d = P.defi;
       entete(c, d.nom, FORMATS[d.format].emoji + ' ' + FORMATS[d.format].nom);
       D.panneau(c, 160, 140, 1600, P.equipes ? 400 : 560, { titre: d.emoji + '  ' + d.nom, tailleTitre: 40 });
-      D.paragraphe(c, d.regle, 960, P.equipes ? 330 : 400, 1400, 46, '#fff', { centre: true, maxLignes: 4 });
+      D.paragraphe(c, regleDe(d), 960, P.equipes ? 330 : 400, 1400, 46, '#fff', { centre: true, maxLignes: 4 });
       if (d.points) D.texte(c, '⭐ ' + d.points, 960, P.equipes ? 490 : 640, 34, D.OR);
       if (P.equipes) {
         var n = P.equipes.length, w = n === 2 ? 700 : 500, gap = 40, x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
@@ -690,7 +694,7 @@ var RF = (function () {
     }
 
     window.reveillonEtat = function () {
-      return { phase: P.phase, etape: P.etape, defi: P.defi && P.defi.id, pause: P.pause, hote: P.hote,
+      return { phase: P.phase, etape: P.etape, court: P.court, t: P.t, defi: P.defi && P.defi.id, pause: P.pause, hote: P.hote,
         sieges: sieges.map(function (s) { return { nom: s.nom, score: s.score, bot: estBot(s), aide: s.aide, ui: s.ui && s.ui.titre }; }),
         inst: P.inst && P.inst.etat ? P.inst.etat() : null };
     };

@@ -13,42 +13,48 @@
   RF.definir('baratin', {
     nom: 'Le Baratineur', emoji: '🎤', format: 'tous',
     regle: 'Chacun reçoit une histoire toute prête sur son téléphone : VRAIE ou BARATIN (inventée). Raconte-la à ta façon, les autres votent : vrai ou baratin ?',
+    regleCourte: '4 d\'entre vous reçoivent une histoire toute prête sur leur téléphone : VRAIE ou BARATIN (inventée). Raconte-la à ta façon, les autres votent : vrai ou baratin ?',
+    voixCourte: true,
     points: '50 points par personne piégée, 50 par vote juste',
     creer: function (R) {
+      // Version courte : 4 conteurs au lieu de 6, préparation et récit plus courts.
+      var NB = R.court ? 4 : 6, PREPA = R.court ? 40 : 60, RECIT = R.court ? 35 : 45;
       var K = R.K, roles = {}, ordre = R.melanger([0, 1, 2, 3, 4, 5]), n = -1, phase = 'prepa', tFin = 0, votes = {}, prets = {}, tReveal = 0;
-      var types = R.melanger(['vrai', 'vrai', 'vrai', 'baratin', 'baratin', 'baratin']);
-      var vraies = R.piocher('vrai', K.vrai, 6, function (x) { return x.titre; }), fausses = R.piocher('baratin', K.baratinRobots, 6, function (x) { return x.titre; });
-      R.sieges.forEach(function (s, k) {
+      var types = R.melanger(NB === 6 ? ['vrai', 'vrai', 'vrai', 'baratin', 'baratin', 'baratin'] : ['vrai', 'vrai', 'baratin', 'baratin']);
+      var vraies = R.piocher('vrai', K.vrai, NB, function (x) { return x.titre; }), fausses = R.piocher('baratin', K.baratinRobots, NB, function (x) { return x.titre; });
+      ordre.slice(0, NB).forEach(function (i, k) {
         var t = types[k];
-        roles[s.i] = { type: t, histoire: t === 'vrai' ? vraies[k] : fausses[k] };
+        roles[R.sieges[i].i] = { type: t, histoire: t === 'vrai' ? vraies[k] : fausses[k] };
       });
       function conteur() { return R.sieges[ordre[n]]; }
       function ecranPrepa(s) {
         var r = roles[s.i];
+        if (!r) return { emoji: '👂', titre: 'Cette fois, tu écoutes !', texte: 'Pas d\'histoire pour toi : écoute bien les conteurs et devine qui baratine.' };
         if (r.type === 'vrai') return { emoji: '🟢', titre: 'VRAI : ' + r.histoire.titre, texte: r.histoire.texte + ' Raconte-la avec tes mots, comme si tu y croyais à peine !', boutons: [{ id: 'pret', label: '👍 Je suis prêt' }], fond: 'linear-gradient(180deg,#0f3d2a,#14532d)' };
         return { emoji: '🔴', titre: 'BARATIN : ' + r.histoire.titre, texte: r.histoire.texte + ' C\'est faux, mais raconte-la comme si c\'était vrai ! Ajoute des détails à ta façon.', boutons: [{ id: 'pret', label: '👍 Je suis prêt' }], fond: 'linear-gradient(180deg,#4a1020,#6b1428)' };
       }
       function prepa() {
-        phase = 'prepa'; tFin = R.t + 60; prets = {};
+        phase = 'prepa'; tFin = R.t + PREPA; prets = {};
+        R.sieges.forEach(function (s) { if (!roles[s.i]) prets[s.i] = true; });
         R.sieges.forEach(function (s) { R.ui(s, ecranPrepa(s)); });
-        R.apres(60, finPrepa);
+        R.apres(PREPA, finPrepa);
       }
       var prepaFinie = false;
       function finPrepa() { if (prepaFinie) return; prepaFinie = true; suivant(); }
       function suivant() {
         n++;
-        if (n >= 6) { R.fin(); return; }
-        phase = 'raconte'; tFin = R.t + 45; votes = {};
+        if (n >= NB) { R.fin(); return; }
+        phase = 'raconte'; tFin = R.t + RECIT; votes = {};
         var c = conteur(), r = roles[c.i];
         R.son('cloche');
         R.sieges.forEach(function (s) {
           if (s === c) {
-            var u = ecranPrepa(s); u.titre = 'À toi de raconter !'; u.texte = (r.type === 'vrai' ? '🟢 VRAI : ' : '🔴 BARATIN : ') + r.histoire.texte + ' Tu as 45 secondes.';
+            var u = ecranPrepa(s); u.titre = 'À toi de raconter !'; u.texte = (r.type === 'vrai' ? '🟢 VRAI : ' : '🔴 BARATIN : ') + r.histoire.texte + ' Tu as ' + RECIT + ' secondes.';
             u.boutons = [{ id: 'fini', label: '✅ J\'ai fini' }]; R.ui(s, u);
           } else R.ui(s, { emoji: '👂', titre: 'Écoute ' + c.nom, texte: 'Vrai ou baratin ? Tu voteras juste après.' });
         });
         var nn = n;
-        R.apres(R.estBot(c) ? 16 : 45, function () { if (n === nn) voter(); });
+        R.apres(R.estBot(c) ? 16 : RECIT, function () { if (n === nn) voter(); });
       }
       function voter() {
         if (phase !== 'raconte') return;
@@ -103,16 +109,16 @@
         etatSiege: function (s) {
           if (phase === 'prepa') return prets[s.i] || R.estBot(s) ? '✓' : '…';
           if (phase === 'vote') return s === conteur() ? '🎤' : (votes[s.i] ? '✓' : '…');
-          return n >= 0 && n < 6 && s === conteur() ? '🎤' : null;
+          return n >= 0 && n < NB && s === conteur() ? '🎤' : null;
         },
-        sousTitre: function () { return n >= 0 && n < 6 ? 'Histoire ' + (n + 1) + ' / 6' : 'Préparation'; },
+        sousTitre: function () { return n >= 0 && n < NB ? 'Histoire ' + (n + 1) + ' / ' + NB : 'Préparation'; },
         etat: function () { return { n: n, phase: phase, votes: votes, roles: roles }; },
         dessiner: function (c, t) {
           var reste = Math.max(0, tFin - R.t);
           if (phase === 'prepa' || n < 0) {
             D.panneau(c, 260, 160, 1400, 760, { titre: 'Préparez vos histoires !' });
-            D.chrono(c, 960, 420, 130, reste / 60, Math.ceil(reste));
-            D.paragraphe(c, 'Regardez votre téléphone en cachette : VRAI ou BARATIN ? Vous avez une minute pour préparer votre histoire.', 960, 680, 1200, 44, '#fff', { centre: true });
+            D.chrono(c, 960, 420, 130, reste / PREPA, Math.ceil(reste));
+            D.paragraphe(c, (NB < 6 ? NB + ' conteurs cette fois. ' : '') + 'Regardez votre téléphone en cachette : VRAI ou BARATIN ? Vous avez ' + (PREPA === 60 ? 'une minute' : PREPA + ' secondes') + ' pour préparer votre histoire.', 960, 680, 1200, 44, '#fff', { centre: true });
             return;
           }
           var cs = conteur(), r = roles[cs.i];
@@ -125,7 +131,7 @@
           } else {
             D.texte(c, phase === 'raconte' ? cs.nom + ' raconte une histoire…' : 'Alors, vrai ou baratin ?', 1195, 420, 56, '#fff', { poids: 700, max: 1050 });
           }
-          if (phase === 'raconte') D.chrono(c, 330, 680, 80, reste / (R.estBot(cs) ? 16 : 45), Math.ceil(reste));
+          if (phase === 'raconte') D.chrono(c, 330, 680, 80, reste / (R.estBot(cs) ? 16 : RECIT), Math.ceil(reste));
           if (phase === 'vote') { D.chrono(c, 330, 680, 80, reste / 15, Math.ceil(reste)); D.texte(c, 'Votez sur vos téléphones !', 1195, 720, 44, D.OR); }
           if (phase === 'reveal') {
             var p = (R.t - tReveal);
@@ -154,8 +160,9 @@
   RF.definir('mimes', {
     nom: 'Les Mimes', emoji: '🎭', format: 'equipes',
     regle: 'Comme le dessin, mais en mimant, sans un mot ni un bruit ! 60 secondes chacun, mot trouvé, mot suivant. L\'autre équipe voit le mot et surveille.',
+    regleCourte: 'Comme le dessin, mais en mimant, sans un mot ni un bruit ! Deux mimes par équipe, 60 secondes chacun, mot trouvé, mot suivant. L\'autre équipe voit le mot et surveille.',
     points: '50 points pour l\'équipe par mot trouvé',
-    creer: function (R) { return RF.faisDeviner(R, { mode: 'mime', mots: R.K.mimes, duree: 60, points: 50 }); }
+    creer: function (R) { return RF.faisDeviner(R, { mode: 'mime', mots: R.K.mimes, duree: 60, points: 50, tours: R.court ? 2 : 3 }); }
   });
 
   // =====================================================================
@@ -173,7 +180,7 @@
     creer: function (R) {
       var A = RF_AIRS.blind;
       function cat(c, n) { return R.piocher('blind-' + c, A.filter(function (x) { return x.cat === c; }), n, function (x) { return x.titre; }); }
-      var airs = R.melanger(cat('noel', 2).concat(cat('classique', 5), cat('populaire', 3)));
+      var airs = R.court ? R.melanger(cat('noel', 1).concat(cat('classique', 3), cat('populaire', 2))) : R.melanger(cat('noel', 2).concat(cat('classique', 5), cat('populaire', 3)));
       var lecteur = null, enCours = null, minuteur = null;
       function jouer(air) {
         arreter();
@@ -462,10 +469,11 @@
   RF.definir('sapin', {
     nom: 'La montée du sapin', emoji: '🎄', format: 'solo',
     regle: 'Chacun choisit en secret un nombre de 1 à 6 et grimpe d\'autant de branches… sauf si quelqu\'un a choisi le même nombre ! Premier à l\'étoile (10 branches).',
+    regleCourte: 'Chacun choisit en secret un nombre de 1 à 6 et grimpe d\'autant de branches… sauf si quelqu\'un a choisi le même nombre ! Premier à l\'étoile (7 branches).',
     points: '500, 300 et 200 points pour les trois premiers',
     creer: function (R) {
       var pos = [0, 0, 0, 0, 0, 0], arrive = [0, 0, 0, 0, 0, 0], tour = 0, phase = 'attente', choix = {}, tFin = 0, rangs = null, bloques = {};
-      var HAUT = 10, TOURS = 8;
+      var HAUT = R.court ? 7 : 10, TOURS = R.court ? 6 : 8, PAS = 700 / HAUT;
       function enJeu(s) { return !arrive[s.i]; }
       function tourSuivant() {
         var finis = arrive.filter(function (x) { return x; }).length;
@@ -534,11 +542,11 @@
           D.sapin(c, 960, 960, 820, t);
           // niveaux
           for (var k = 1; k <= HAUT; k++) {
-            var y = 930 - k * 70;
+            var y = 930 - k * PAS;
             D.texte(c, String(k), 610 + k * 26, y, 26, 'rgba(255,255,255,.75)', { poids: 700 });
           }
           R.sieges.forEach(function (s, n) {
-            var p = pos[s.i], y = 930 - p * 70, x = 960 + (n - 2.5) * Math.max(40, 120 - p * 9);
+            var p = pos[s.i], y = 930 - p * PAS, x = 960 + (n - 2.5) * Math.max(40, 120 - p * 9);
             if (p >= HAUT) { y = 150; x = 960 + (n - 2.5) * 80; }
             D.pion(c, x, y, 30, s.couleur, initiale(s), { robot: R.estBot(s), bonnet: !!arrive[s.i] });
             if (phase === 'reveal' && choix[s.i] !== undefined) {
