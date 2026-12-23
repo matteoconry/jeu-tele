@@ -11,7 +11,7 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Le Réveillon Fou** (1 à 6 joueurs, jeu de Noël original) : une longue soirée qui enchaîne 11 défis pendant qu'une pendule
   avance de 20 h à 7 h : concours de grimaces (photo prise avec le téléphone, qui sert ensuite d'avatar), grand quiz en duos, dessine et devine 3v3, juste prix (prix réels sourcés),
   passage du Père Noël à minuit (paquets bonus/malus), duels d'adresse avec paris, baratineur, mimes, blind test de
-  mélodies du domaine public (jouées par la télé), le Mot Mystère en 3v3 (trouver un mot lettre par lettre, 2 manches gagnantes), montée du sapin, puis les
+  mélodies du domaine public (jouées par la télé), le Mot Mystère en 3v3 (trouver un mot lettre par lettre, 3 manches gagnantes), montée du sapin, puis les
   cadeaux de 7 h et le podium annoncé par le Père Noël. Des lutins-robots tiennent les places vides et on peut rejoindre
   à tout moment. Le premier téléphone connecté est l'animateur (pause, passer, aller à un défi, joueurs à aider). Fichiers
   `jeux/reveillon/` : `contenu.js` (questions, mots, prix, histoires : facile à modifier), `musique.js`, `decor.js`,
