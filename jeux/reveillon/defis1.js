@@ -128,7 +128,8 @@
     var mots = R.piocher(o.mode, o.mots, 40, function (w) { return w[0]; });
     var iMot = 0, tours = [], tour = -1, phase = 'attente', tFin = 0, mot = null, trouves = [], traits = [], scores = [0, 0], revele = 0, tMot = 0;
     var E = R.equipes;
-    for (var r = 0; r < 3; r++) for (var e = 0; e < 2; e++) tours.push({ siege: R.sieges[E[e].membres[r]], equipe: E[e] });
+    var nbTours = o.tours || 3;
+    for (var r = 0; r < nbTours; r++) for (var e = 0; e < 2; e++) tours.push({ siege: R.sieges[E[e].membres[r]], equipe: E[e] });
     function joueur() { return tours[tour].siege; }
     function equipe() { return tours[tour].equipe; }
     function tourSuivant() {
@@ -208,7 +209,7 @@
           else if (m.t === 'effacer') traits = [];
         }
       },
-      sousTitre: function () { return tour >= 0 && tour < tours.length ? equipe().nom + ' · tour ' + (Math.floor(tour / 2) + 1) + '/3' : '3 contre 3'; },
+      sousTitre: function () { return tour >= 0 && tour < tours.length ? equipe().nom + ' · tour ' + (Math.floor(tour / 2) + 1) + '/' + nbTours : '3 contre 3'; },
       etat: function () { return { tour: tour, phase: phase, mot: mot && mot[0], trouves: trouves.length, scores: scores, traits: traits.length }; },
       etatSiege: function (s) { return tour >= 0 && tour < tours.length && s === joueur() ? (o.mode === 'dessin' ? '✏' : '🎭') : null; },
       dessiner: function (c, t) {
@@ -339,13 +340,14 @@
   // =====================================================================
   RF.definir('quiz', {
     nom: 'Le Grand Quiz', emoji: '🧠', format: 'duos',
-    regle: '10 questions assez dures, 4 réponses. Dans chaque duo, on se concerte (30 secondes) et l\'un des deux touche la réponse.',
+    regle: '10 questions de culture générale, jamais posées sur cette télé, 4 réponses. Dans chaque duo, on se concerte (30 secondes) et l\'un des deux touche la réponse.',
+    regleCourte: '6 questions de culture générale, jamais posées sur cette télé, 4 réponses. Dans chaque duo, on se concerte (30 secondes) et l\'un des deux touche la réponse.',
+    voixCourte: true,
     points: '50 points chacun par bonne réponse',
     creer: function (R) {
-      // D'abord les questions du Réveillon jamais vues, puis celles du Grand Quiz de la console.
-      var liste = R.piocher('quiz', R.K.quiz, 10, function (q) { return q[0]; });
+      var liste = questionsNeuves(R, R.court ? 6 : 10);
       return RF.questionEquipes(R, {
-        n: 10, delai: 30, points: 50, pBot: 0.55, emoji: '🧠',
+        n: liste.length, delai: 30, points: 50, pBot: 0.6, emoji: '🧠',
         obtenir: function (k) {
           var l = liste[k], ordre = R.melanger([1, 2, 3, 4]);
           return { texte: l[0], choix: ordre.map(function (x) { return l[x]; }), bonne: ordre.indexOf(1) };
@@ -354,14 +356,40 @@
     }
   });
 
+  // Questions du Grand Quiz et de La Roue du Savoir de la console, en écartant toutes celles
+  // déjà posées sur cette télé (dans ces deux jeux comme dans le Réveillon). Les questions tirées
+  // sont ensuite marquées « vues » partout, pour qu'aucun jeu ne les repose.
+  function questionsNeuves(R, n) {
+    function lire(k, def) { try { return JSON.parse(localStorage.getItem(k) || def) || JSON.parse(def); } catch (e) { return JSON.parse(def); } }
+    var vues = {};
+    lire('grandQuiz.vues', '[]').forEach(function (q) { vues[q] = true; });
+    lire('reveillon.vues.quiz', '[]').forEach(function (q) { vues[q] = true; });
+    var vuesSavoir = lire('jeutele-savoir-vues', '{}');
+    var reserve = [], deja = {};
+    function ajouter(q) { if (!deja[q[0]]) { deja[q[0]] = true; reserve.push(q); } }
+    if (typeof QUIZ_QUESTIONS !== 'undefined') QUIZ_QUESTIONS.forEach(function (q) { ajouter(q.slice(1)); });
+    if (typeof SAVOIR_QUESTIONS !== 'undefined') Object.keys(SAVOIR_QUESTIONS).forEach(function (cat) {
+      var vs = vuesSavoir[cat] || [];
+      SAVOIR_QUESTIONS[cat].forEach(function (q, i) { if (vs.indexOf(i) !== -1) vues[q[0]] = true; ajouter(q); });
+    });
+    if (!reserve.length) R.K.quiz.forEach(ajouter);
+    var neuves = reserve.filter(function (q) { return !vues[q[0]]; });
+    var liste = R.melanger(neuves.length >= n ? neuves : reserve).slice(0, n);
+    var vq = lire('grandQuiz.vues', '[]'), vr = lire('reveillon.vues.quiz', '[]');
+    liste.forEach(function (q) { vq.push(q[0]); vr.push(q[0]); });
+    try { localStorage.setItem('grandQuiz.vues', JSON.stringify(vq)); localStorage.setItem('reveillon.vues.quiz', JSON.stringify(vr)); } catch (e) {}
+    return liste;
+  }
+
   // =====================================================================
   // 22 h · Dessine et devine (3 contre 3)
   // =====================================================================
   RF.definir('dessin', {
     nom: 'Dessine et devine', emoji: '✏️', format: 'equipes',
     regle: 'Chacun son tour, tu dessines sur ton téléphone pendant 60 secondes et ton équipe crie ses idées. Mot trouvé, mot suivant ! L\'autre équipe voit le mot et surveille.',
+    regleCourte: 'Deux dessinateurs par équipe : tu dessines sur ton téléphone pendant 60 secondes et ton équipe crie ses idées. Mot trouvé, mot suivant ! L\'autre équipe voit le mot et surveille.',
     points: '50 points pour l\'équipe par mot trouvé',
-    creer: function (R) { return RF.faisDeviner(R, { mode: 'dessin', mots: R.K.dessin, duree: 60, points: 50 }); }
+    creer: function (R) { return RF.faisDeviner(R, { mode: 'dessin', mots: R.K.dessin, duree: 60, points: 50, tours: R.court ? 2 : 3 }); }
   });
 
   // =====================================================================
@@ -370,11 +398,13 @@
   RF.definir('justeprix', {
     nom: 'Le Juste Prix', emoji: '💶', format: 'solo',
     regle: '5 vrais objets, avec leur vrai prix relevé en magasin. Tape ton estimation sur ton téléphone : le plus proche gagne !',
+    regleCourte: '3 vrais objets, avec leur vrai prix relevé en magasin. Tape ton estimation sur ton téléphone : le plus proche gagne !',
+    voixCourte: true,
     points: '100 points au plus proche, 50 au deuxième',
     creer: function (R) {
       var cand = R.piocher('justeprix', R.K.justePrix, R.K.justePrix.length, function (o) { return o.nom; }, true);
       var objets = [], groupes = {};
-      cand.forEach(function (o) { if (objets.length < 5 && (!o.groupe || !groupes[o.groupe])) { objets.push(o); if (o.groupe) groupes[o.groupe] = true; } });
+      cand.forEach(function (o) { if (objets.length < (R.court ? 3 : 5) && (!o.groupe || !groupes[o.groupe])) { objets.push(o); if (o.groupe) groupes[o.groupe] = true; } });
       R.marquer('justeprix', objets, function (o) { return o.nom; });
       var i = -1, prix = {}, phase = 'attente', tFin = 0, tReveal = 0, classes = [];
       var DELAI = 35;

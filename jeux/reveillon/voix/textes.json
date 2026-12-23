@@ -1,6 +1,6 @@
 {
 "regle_grimaces": "Vingt heures : le concours de grimaces ! Prenez en photo votre plus moche grimace avec votre téléphone. Ensuite, tout le monde vote pour la pire. Interdit de voter pour soi !",
-"regle_quiz": "Vingt et une heures : le grand quiz ! Vous jouez par deux. Dix questions assez difficiles, avec quatre réponses. Mettez-vous d'accord, puis l'un des deux touche la bonne réponse sur son téléphone.",
+"regle_quiz": "Vingt et une heures : le grand quiz ! Vous jouez par deux. Dix questions de culture générale, jamais posées sur cette télé, avec quatre réponses. Mettez-vous d'accord, puis l'un des deux touche la bonne réponse sur son téléphone.",
 "regle_dessin": "Vingt-deux heures : dessine et devine ! Deux équipes de trois. Chacun son tour, vous dessinez sur votre téléphone pendant une minute, et votre équipe crie ses idées. Mot trouvé, mot suivant !",
 "regle_justeprix": "Vingt-trois heures : le juste prix ! Je vais vous montrer cinq vrais objets, avec leur vrai prix. Tapez votre prix sur votre téléphone. Le plus proche gagne !",
 "regle_perenoel": "Ho... ho... ho ! Il est minuit, et me voilà ! Je dépose six paquets sous le sapin. Mais attention : on ne les ouvrira qu'à sept heures du matin !",
@@ -29,5 +29,9 @@
 "intro_3": "À chaque heure, un nouveau défi : parfois tout seul, parfois en équipe.",
 "intro_4": "Chaque défi rapporte des points. Le classement s'affiche après chaque défi.",
 "intro_5": "À minuit, je passerai déposer des paquets sous le sapin… on les ouvrira à sept heures !",
-"intro_6": "Au petit matin, j'annoncerai le grand gagnant. Que la fête commence !"
+"intro_6": "Au petit matin, j'annoncerai le grand gagnant. Que la fête commence !",
+"regle_quiz_court": "Vingt et une heures : le grand quiz ! Vous jouez par deux. Six questions de culture générale, jamais posées sur cette télé, avec quatre réponses. Mettez-vous d'accord, puis l'un des deux touche la bonne réponse sur son téléphone.",
+"regle_justeprix_court": "Vingt-trois heures : le juste prix ! Je vais vous montrer trois vrais objets, avec leur vrai prix. Tapez votre prix sur votre téléphone. Le plus proche gagne !",
+"regle_motus_court": "Cinq heures du matin : le mot mystère ! Deux équipes de trois. La première lettre est donnée. Chaque équipe propose un mot à son tour. Carré rouge : la lettre est bien placée. Rond jaune : elle est dans le mot, mais pas à la bonne place. Un seul joueur écrit, les autres l'aident à voix haute. La première équipe à deux manches gagne !",
+"regle_baratin_court": "Deux heures du matin : le baratineur ! Quatre d'entre vous reçoivent une histoire sur leur téléphone. Elle est vraie, ou elle est inventée. Racontez-la à votre façon, et les autres votent : vrai, ou baratin ?"
 }

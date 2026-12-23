@@ -59,8 +59,11 @@
   RF.definir('motus', {
     nom: 'Le Mot Mystère', emoji: '🔤', format: 'equipes',
     regle: 'Trouvez le mot ! La première lettre est donnée. Chaque équipe propose un mot à son tour : 🟥 lettre bien placée, 🟡 lettre mal placée. Un seul joueur écrit, les autres l\'aident à voix haute. 3 manches gagnantes.',
+    regleCourte: 'Trouvez le mot ! La première lettre est donnée. Chaque équipe propose un mot à son tour : 🟥 lettre bien placée, 🟡 lettre mal placée. Un seul joueur écrit, les autres l\'aident à voix haute. 2 manches gagnantes.',
+    voixCourte: true,
     points: '100 points chacun par manche gagnée, 200 de plus pour l\'équipe victorieuse',
     creer: function (R) {
+      var GAGNE = R.court ? 2 : 3, MAXMOTS = R.court ? 5 : 9;
       var E = R.equipes, phase = 'intro', tPhase = 0, tFin = 0, manche = 0, motsJoues = 0, victoires = [0, 0], debut = Math.random() < 0.5 ? 0 : 1;
       var mot = '', lignes = [], tourEq = 0, ecrivains = [null, null], rotation = [0, 0], message = '', gen = 0, tRevele = 0;
       chargerDico();
@@ -150,7 +153,7 @@
         phase = 'revele'; tPhase = R.t; message = 'Personne n\'a trouvé : c\'était ' + mot + ' !';
         R.son('faux');
         R.uiTous({ emoji: '😮', titre: 'C\'était ' + mot, texte: 'Personne n\'a trouvé. On tire un nouveau mot !' });
-        R.apres(5, function () { if (motsJoues >= 9) finMatch(); else nouveauMot(); });
+        R.apres(5, function () { if (motsJoues >= MAXMOTS) finMatch(); else nouveauMot(); });
       }
       function gagneManche(k) {
         gen++;
@@ -162,7 +165,7 @@
           var ok = R.equipeDe(s) === E[k];
           R.ui(s, { emoji: ok ? '🏆' : '😅', titre: ok ? 'Manche gagnée ! +100' : 'Manche perdue', texte: 'Le mot était ' + mot + '. ' + E[0].nom + ' ' + victoires[0] + ' – ' + victoires[1] + ' ' + E[1].nom });
         });
-        R.apres(6, function () { if (victoires[k] >= 3 || motsJoues >= 9) finMatch(); else nouveauMot(); });
+        R.apres(6, function () { if (victoires[k] >= GAGNE || motsJoues >= MAXMOTS) finMatch(); else nouveauMot(); });
       }
       function finMatch() {
         phase = 'fin'; tPhase = R.t;
@@ -194,7 +197,7 @@
           // Un joueur rejoint l'équipe qui joue alors qu'un lutin écrit : il reprend la main.
           if (phase === 'jeu' && R.equipeDe(s) === E[tourEq] && R.estBot(ecrivains[tourEq])) { gen++; tour(); }
         },
-        sousTitre: function () { return manche + motsJoues > 0 ? E[0].nom + ' ' + victoires[0] + ' – ' + victoires[1] + ' ' + E[1].nom + ' · 3 manches gagnantes' : '3 contre 3'; },
+        sousTitre: function () { return manche + motsJoues > 0 ? E[0].nom + ' ' + victoires[0] + ' – ' + victoires[1] + ' ' + E[1].nom + ' · ' + GAGNE + ' manches gagnantes' : '3 contre 3'; },
         etatSiege: function (s) { return phase === 'jeu' && ecrivains[tourEq] === s ? '✏️' : null; },
         etat: function () { return { phase: phase, mot: mot, lignes: lignes.length, victoires: victoires.slice(), motsJoues: motsJoues }; },
         dessiner: function (c, t) {
@@ -204,7 +207,7 @@
             D.rr(c, x, 200, 360, 560, 28); c.fillStyle = D.alpha(e.couleur, actif ? 0.32 : 0.14); c.fill();
             c.strokeStyle = e.couleur; c.lineWidth = actif ? 6 : 3; c.stroke();
             D.texte(c, e.nom, x + 180, 250, 44, '#fff', { poids: 700, max: 330 });
-            for (var v = 0; v < 3; v++) D.etoile(c, x + 100 + v * 80, 320, 28, v < victoires[k] ? JAUNE : 'rgba(255,255,255,.18)');
+            for (var v = 0; v < GAGNE; v++) D.etoile(c, x + 100 + v * 80, 320, 28, v < victoires[k] ? JAUNE : 'rgba(255,255,255,.18)');
             membres(e).forEach(function (s, n) {
               var y = 420 + n * 100, ec = phase === 'jeu' && ecrivains[k] === s;
               D.pion(c, x + 60, y, 34, s.couleur, s.nom.charAt(0).toUpperCase(), { robot: R.estBot(s) });
@@ -220,7 +223,7 @@
           var n = mot.length || 7, pas = 84, taille = 76, x0 = 960 - (n * pas) / 2 + (pas - taille) / 2, y0 = 168;
           if (phase === 'intro') {
             D.panneau(c, 480, 300, 960, 480, { titre: '🔤 Le Mot Mystère' });
-            D.paragraphe(c, 'La première lettre est donnée. 🟥 = bien placée, 🟡 = mal placée. Un seul joueur écrit sur son téléphone, les autres l\'aident à voix haute. 3 manches gagnantes !', 960, 520, 860, 46, '#fff', { centre: true });
+            D.paragraphe(c, 'La première lettre est donnée. 🟥 = bien placée, 🟡 = mal placée. Un seul joueur écrit sur son téléphone, les autres l\'aident à voix haute. ' + GAGNE + ' manches gagnantes !', 960, 520, 860, 46, '#fff', { centre: true });
             return;
           }
           var connu = motif();

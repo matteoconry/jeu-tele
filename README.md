@@ -13,7 +13,7 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
   passage du Père Noël à minuit (paquets bonus/malus), duels d'adresse avec paris, baratineur, mimes, blind test de
   mélodies du domaine public (jouées par la télé), le Mot Mystère en 3v3 (trouver un mot lettre par lettre, 3 manches gagnantes), montée du sapin, puis les
   cadeaux de 7 h et le podium annoncé par le Père Noël. Des lutins-robots tiennent les places vides et on peut rejoindre
-  à tout moment. Le premier téléphone connecté est l'animateur (pause, passer, aller à un défi, joueurs à aider). Fichiers
+  à tout moment. Le premier téléphone connecté est l'animateur (pause, passer, aller à un défi, joueurs à aider). Au lancement, il choisit la soirée complète ou la version courte (moins de questions, d'objets, de tours et de manches dans chaque défi). Le grand quiz pioche des questions du Grand Quiz et de La Roue du Savoir jamais posées sur cette télé. Fichiers
   `jeux/reveillon/` : `contenu.js` (questions, mots, prix, histoires : facile à modifier), `musique.js`, `decor.js`,
   `reveillon.js` (moteur), `defis1.js`, `defis2.js`, `motus.js`, `grimaces.js` (+ téléphone `js/grimace-tel.js`), `jeu.js`. Voix du Père Noël : `voix/*.mp3` (règles avant chaque défi, petit mot au bilan, finale). Hooks de test : `REVEILLON_VITESSE`, `REVEILLON_DEFI`,
   `reveillonEtat()`.

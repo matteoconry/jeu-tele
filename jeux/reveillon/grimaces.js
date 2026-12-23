@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var D = RF_DECOR;
-  var DUREE_PHOTO = 90, DUREE_VOTE = 25, DEFILE = 4.5, PTS = [300, 200, 100];
+  var PTS = [300, 200, 100];
   var LEGENDES = [
     'Tout droit sorti de l\'atelier du Père Noël', 'Recherché par les rennes', 'A mangé toute la bûche tout seul',
     'Le lutin qui a raté le traîneau', 'Allergique aux guirlandes', 'Vient de voir l\'addition des cadeaux',
@@ -20,6 +20,8 @@
     regle: 'Prends en photo ta plus moche grimace avec ton téléphone ! Ton lutin défile sur la télé, puis tout le monde vote pour la pire (pas pour soi). Ta grimace te suit toute la soirée !',
     points: '300, 200 et 100 points pour les 3 grimaces les plus votées',
     creer: function (R) {
+      // Version courte : photo, défilé et vote un peu plus rapides.
+      var DUREE_PHOTO = R.court ? 60 : 90, DUREE_VOTE = R.court ? 20 : 25, DEFILE = R.court ? 3.5 : 4.5;
       var cachees = {}, phase = 'attente', tPhase = 0, tFin = 0, pretes = {}, ordre = [], k = -1, votes = {}, compte = {}, classement = [], legendes = R.melanger(LEGENDES), gen = 0;
 
       function ecranPhoto(s) {
