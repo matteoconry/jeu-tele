@@ -273,6 +273,63 @@ var RF_DECOR = (function () {
   };
 
   // ---------- Personnages et objets ----------
+  // Photos des joueurs, par couleur de place (mises à jour à chaque image par le moteur).
+  D.photos = {};
+  // Bonnet pointu de lutin (vert, bord blanc, grelot) posé sur une tête ronde de rayon r.
+  D.bonnetLutin = function (c, x, y, r) {
+    c.save();
+    c.fillStyle = '#1f8a4c';
+    c.beginPath(); c.moveTo(x - r * 0.9, y - r * 0.55); c.quadraticCurveTo(x - r * 0.1, y - r * 2.1, x + r * 1.15, y - r * 1.55);
+    c.quadraticCurveTo(x + r * 0.5, y - r * 1.2, x + r * 0.9, y - r * 0.55); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.moveTo(x - r * 0.5, y - r * 0.8); c.quadraticCurveTo(x - r * 0.05, y - r * 1.7, x + r * 0.9, y - r * 1.5); c.lineTo(x + r * 0.4, y - r * 1.25); c.closePath(); c.fill();
+    c.fillStyle = '#fff'; D.rr(c, x - r * 0.98, y - r * 0.78, r * 1.96, r * 0.36, r * 0.18); c.fill();
+    c.fillStyle = D.OR; c.beginPath(); c.arc(x + r * 1.15, y - r * 1.55, r * 0.2, 0, 7); c.fill();
+    c.restore();
+  };
+  // Grimace dessinée (lutins-robots, ou joueur sans photo) : renvoie un canvas carré.
+  D.grimace = function (graine, couleur) {
+    var n = graine * 9301 + 49297, hasard = function () { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+    var T = 256, cv = document.createElement('canvas'); cv.width = T; cv.height = T;
+    var c = cv.getContext('2d');
+    var g = c.createLinearGradient(0, 0, 0, T); g.addColorStop(0, D.eclaircir(couleur || '#4cc9f0', 0.3)); g.addColorStop(1, couleur || '#4cc9f0');
+    c.fillStyle = g; c.fillRect(0, 0, T, T);
+    var peaux = ['#f6d1b5', '#eab68f', '#c98d63', '#8d5a3b', '#f3c6a5'], peau = peaux[Math.floor(hasard() * peaux.length)];
+    // oreilles pointues
+    c.fillStyle = peau;
+    [-1, 1].forEach(function (k) { c.beginPath(); c.moveTo(128 + k * 70, 120); c.lineTo(128 + k * 122, 70 + hasard() * 20); c.lineTo(128 + k * 78, 165); c.closePath(); c.fill(); });
+    // visage
+    c.beginPath(); c.ellipse(128, 140, 84, 98, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(230,80,90,.35)'; c.beginPath(); c.arc(78, 170, 18, 0, 7); c.arc(178, 170, 18, 0, 7); c.fill();
+    var type = Math.floor(hasard() * 4);
+    // yeux
+    var louche = hasard() < 0.5, tailles = [16 + hasard() * 10, 16 + hasard() * 10];
+    [-1, 1].forEach(function (k, i) {
+      var ex = 128 + k * 34, ey = 112 + (type === 2 && k > 0 ? -8 : 0);
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, tailles[i], 0, 7); c.fill();
+      c.strokeStyle = '#1b1b2f'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#1b1b2f'; c.beginPath(); c.arc(ex + (louche ? -k * tailles[i] * 0.45 : (hasard() - 0.5) * 10), ey + (hasard() - 0.3) * 8, tailles[i] * 0.42, 0, 7); c.fill();
+      // sourcils
+      c.lineWidth = 7; c.lineCap = 'round'; c.beginPath();
+      var inc = (hasard() - 0.5) * 0.8 + (type === 1 ? k * 0.5 : 0);
+      c.moveTo(ex - 20, ey - tailles[i] - 10 - inc * 12); c.lineTo(ex + 20, ey - tailles[i] - 10 + inc * 12); c.stroke();
+    });
+    // nez
+    c.fillStyle = D.assombrir(peau, 0.12); c.beginPath(); c.ellipse(128, 148, 14 + hasard() * 10, 12 + hasard() * 8, 0, 0, 7); c.fill();
+    // bouche
+    c.fillStyle = '#5a1020';
+    if (type === 0 || type === 2) {
+      c.beginPath(); c.ellipse(128 + (hasard() - 0.5) * 20, 196, 36, 18 + hasard() * 10, (hasard() - 0.5) * 0.4, 0, 7); c.fill();
+      c.fillStyle = '#ff6b8b'; c.beginPath(); c.ellipse(128 + (hasard() - 0.5) * 14, 214, 18, 22, 0, 0, Math.PI); c.fill();
+    } else if (type === 1) {
+      c.beginPath(); c.ellipse(128, 198, 18, 24, 0, 0, 7); c.fill();
+    } else {
+      c.strokeStyle = '#5a1020'; c.lineWidth = 8; c.beginPath(); c.moveTo(88, 196);
+      for (var k = 1; k <= 6; k++) c.lineTo(88 + k * 14, 196 + (k % 2 ? -10 : 10)); c.stroke();
+      c.fillStyle = '#fff'; c.fillRect(110, 184, 12, 10); c.fillRect(134, 184, 12, 10);
+    }
+    return cv;
+  };
+
   D.pion = function (c, x, y, r, couleur, lettre, o) {
     o = o || {};
     if (o.halo) { c.fillStyle = D.alpha(couleur, 0.3); c.beginPath(); c.arc(x, y, r * 1.35, 0, 7); c.fill(); }
@@ -280,6 +337,14 @@ var RF_DECOR = (function () {
     var g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
     g.addColorStop(0, D.eclaircir(couleur, 0.35)); g.addColorStop(1, couleur);
     c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    // Photo de grimace (Concours de grimaces) : remplace la lettre, avec un bonnet de lutin.
+    var photo = o.photo !== undefined ? o.photo : D.photos[couleur];
+    if (photo && (photo.complete === undefined || photo.complete)) {
+      c.save(); c.beginPath(); c.arc(x, y, r * 0.94, 0, 7); c.clip();
+      c.drawImage(photo, x - r, y - r, r * 2, r * 2); c.restore();
+      lettre = null;
+      if (!o.bonnet && !o.sansBonnet) D.bonnetLutin(c, x, y, r);
+    }
     c.lineWidth = Math.max(2, r * 0.1); c.strokeStyle = o.bord || '#fff'; c.stroke();
     if (o.robot) {
       // Antenne de lutin-robot

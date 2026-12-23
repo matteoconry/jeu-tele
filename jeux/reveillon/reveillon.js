@@ -15,7 +15,7 @@ var RF = (function () {
   function definir(id, def) { def.id = id; DEFIS[id] = def; }
 
   var PROGRAMME = [
-    { h: 20, id: 'quidenous' }, { h: 21, id: 'quiz' }, { h: 22, id: 'dessin' }, { h: 23, id: 'justeprix' },
+    { h: 20, id: 'grimaces' }, { h: 21, id: 'quiz' }, { h: 22, id: 'dessin' }, { h: 23, id: 'justeprix' },
     { h: 24, id: 'perenoel' }, { h: 25, id: 'duels' }, { h: 26, id: 'baratin' }, { h: 27, id: 'mimes' },
     { h: 28, id: 'blindtest' }, { h: 29, id: 'motus' }, { h: 30, id: 'sapin' }, { h: 31, id: 'cadeaux' }
   ];
@@ -100,6 +100,7 @@ var RF = (function () {
       if (!s) for (k = 0; k < 6 && !s; k++) if (sieges[k].num === null) s = sieges[k];
       if (!s) for (k = 0; k < 6 && !s; k++) if (!connecte(sieges[k])) s = sieges[k];
       if (!s) return null;
+      if (s.idTel && s.idTel !== j.idTel) s.photo = null; // un autre téléphone prend la place : pas la grimace du précédent
       s.num = j.numero; s.idTel = j.idTel;
       synchroniser();
       return s;
@@ -573,6 +574,7 @@ var RF = (function () {
     var dernier = 0;
     function image(c, W, H, dtReel) {
       synchroniser();
+      D.photos = {}; sieges.forEach(function (s) { if (s.photo) D.photos[s.couleur] = s.photo; });
       var dt = P.pause ? 0 : dtReel * VITESSE;
       P.t += dt; P.phaseT += dt; P.tReel += dtReel;
       majTimers();
@@ -628,7 +630,7 @@ var RF = (function () {
     accueil();
     return {
       message: message, image: image, arrivee: arrivee, depart: depart,
-      fin: function () { S.fond(false); if (P.inst && P.inst.fin) P.inst.fin(); P.gen++; window.reveillonEtat = null; },
+      fin: function () { D.photos = {}; sieges.forEach(function (s) { s.photo = null; }); S.fond(false); if (P.inst && P.inst.fin) P.inst.fin(); P.gen++; window.reveillonEtat = null; },
       touche: function (k) {
         // Télécommande : OK = pause / reprise (pratique pour le dessert de minuit).
         if (k === 13 && P.phase !== 'accueil') mettrePause(!P.pause);
