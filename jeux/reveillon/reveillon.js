@@ -17,7 +17,7 @@ var RF = (function () {
   var PROGRAMME = [
     { h: 20, id: 'quidenous' }, { h: 21, id: 'quiz' }, { h: 22, id: 'dessin' }, { h: 23, id: 'justeprix' },
     { h: 24, id: 'perenoel' }, { h: 25, id: 'duels' }, { h: 26, id: 'baratin' }, { h: 27, id: 'mimes' },
-    { h: 28, id: 'blindtest' }, { h: 29, id: 'minijeux' }, { h: 30, id: 'sapin' }, { h: 31, id: 'cadeaux' }
+    { h: 28, id: 'blindtest' }, { h: 29, id: 'motus' }, { h: 30, id: 'sapin' }, { h: 31, id: 'cadeaux' }
   ];
   var FORMATS = {
     solo: { nom: 'Chacun pour soi', emoji: '👤' },
