@@ -245,9 +245,9 @@ var RF_SON = (function () {
       src.start();
     }).catch(function () { if (voixSource === moi) { voixSource = null; voixSuivante(); } });
   }
-  // Voix coupée tant qu'on n'a pas une voix qui plaît (window.RF_VOIX = true pour la réactiver).
+  // Voix du Père Noël (window.RF_VOIX = false pour la couper).
   function voix(cle, oPas) {
-    if (!actif() || !window.RF_VOIX) return;
+    if (!actif() || window.RF_VOIX === false) return;
     if (oPas && oPas.seule) arreterVoix();
     voixFile.push(cle); voixSuivante();
   }
@@ -261,7 +261,7 @@ var RF_SON = (function () {
   return {
     voix: voix,
     arreterVoix: arreterVoix,
-    prechargerVoix: function (cle) { if (actif() && window.RF_VOIX) chargerVoix(cle).catch(function () {}); },
+    prechargerVoix: function (cle) { if (actif() && window.RF_VOIX !== false) chargerVoix(cle).catch(function () {}); },
     voixEnCours: function () { return !!voixSource || voixFile.length > 0; },
     regler: function (fn) { actif = fn; },
     jouer: jouer,

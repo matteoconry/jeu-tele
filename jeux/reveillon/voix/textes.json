@@ -1,5 +1,5 @@
 {
-"regle_grimaces": "Ho ho ho ! Bonsoir à tous, c'est le Père Noël ! Pour bien commencer la soirée : le concours de grimaces. Prenez en photo votre plus moche grimace avec votre téléphone. Ensuite, tout le monde vote pour la pire. Interdit de voter pour soi !",
+"regle_grimaces": "Vingt heures : le concours de grimaces ! Prenez en photo votre plus moche grimace avec votre téléphone. Ensuite, tout le monde vote pour la pire. Interdit de voter pour soi !",
 "regle_quiz": "Vingt et une heures : le grand quiz ! Vous jouez par deux. Dix questions assez difficiles, avec quatre réponses. Mettez-vous d'accord, puis l'un des deux touche la bonne réponse sur son téléphone.",
 "regle_dessin": "Vingt-deux heures : dessine et devine ! Deux équipes de trois. Chacun son tour, vous dessinez sur votre téléphone pendant une minute, et votre équipe crie ses idées. Mot trouvé, mot suivant !",
 "regle_justeprix": "Vingt-trois heures : le juste prix ! Je vais vous montrer cinq vrais objets, avec leur vrai prix. Tapez votre prix sur votre téléphone. Le plus proche gagne !",
@@ -11,7 +11,7 @@
 "regle_baratin": "Deux heures du matin : le baratineur ! Chacun reçoit une histoire sur son téléphone. Elle est vraie, ou elle est inventée. Racontez-la à votre façon, et les autres votent : vrai, ou baratin ?",
 "regle_mimes": "Trois heures du matin : les mimes ! Comme le dessin, mais sans un mot et sans un bruit ! Une minute chacun. Mot trouvé, mot suivant !",
 "regle_blindtest": "Quatre heures du matin : le blind test ! Je vais jouer des mélodies connues. Avec votre partenaire, trouvez le bon titre parmi quatre.",
-"regle_motus": "Cinq heures du matin : le mot mystère ! Deux équipes de trois. La première lettre est donnée. Chaque équipe propose un mot à son tour. Carré rouge : la lettre est bien placée. Rond jaune : elle est dans le mot, mais pas à la bonne place. Un seul joueur écrit, les autres l'aident à voix haute.",
+"regle_motus": "Cinq heures du matin : le mot mystère ! Deux équipes de trois. La première lettre est donnée. Chaque équipe propose un mot à son tour. Carré rouge : la lettre est bien placée. Rond jaune : elle est dans le mot, mais pas à la bonne place. Un seul joueur écrit, les autres l'aident à voix haute. La première équipe à trois manches gagne !",
 "regle_sapin": "Six heures du matin : la montée du sapin ! Choisissez en secret un nombre de un à six, et grimpez d'autant de branches. Mais si quelqu'un a choisi le même nombre que vous, vous restez sur place ! Le premier à l'étoile a gagné.",
 "regle_cadeaux": "Ho ho ho ! Sept heures du matin : l'heure des cadeaux ! Du dernier au premier du classement, chacun choisit un paquet. Il y a des bonus, des malus… et même un vol de points !",
 "bilan_serre": "Ho ho ho ! C'est très serré en tête !",
@@ -23,5 +23,11 @@
 "bilan_avantcadeaux": "Plus qu'un défi avant les cadeaux ! Accrochez-vous !",
 "finale_1": "Ho ho ho ! Quelle soirée, mes amis !",
 "finale_2": "Et le grand gagnant du Réveillon Fou est…",
-"finale_3": "Bravo ! Et joyeux Noël à tous ! Ho ho ho !"
+"finale_3": "Bravo ! Et joyeux Noël à tous ! Ho ho ho !",
+"intro_1": "Ho ho ho ! Bonsoir à tous, et bienvenue au Réveillon Fou !",
+"intro_2": "Cette nuit, la grande pendule va tourner de vingt heures à sept heures du matin.",
+"intro_3": "À chaque heure, un nouveau défi : parfois tout seul, parfois en équipe.",
+"intro_4": "Chaque défi rapporte des points. Le classement s'affiche après chaque défi.",
+"intro_5": "À minuit, je passerai déposer des paquets sous le sapin… on les ouvrira à sept heures !",
+"intro_6": "Au petit matin, j'annoncerai le grand gagnant. Que la fête commence !"
 }
