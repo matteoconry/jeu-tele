@@ -33,5 +33,7 @@
 "regle_quiz_court": "Vingt et une heures : le grand quiz ! Vous jouez par deux. Six questions de culture générale, jamais posées sur cette télé, avec quatre réponses. Mettez-vous d'accord, puis l'un des deux touche la bonne réponse sur son téléphone.",
 "regle_justeprix_court": "Vingt-trois heures : le juste prix ! Je vais vous montrer trois vrais objets, avec leur vrai prix. Tapez votre prix sur votre téléphone. Le plus proche gagne !",
 "regle_motus_court": "Cinq heures du matin : le mot mystère ! Deux équipes de trois. La première lettre est donnée. Chaque équipe propose un mot à son tour. Carré rouge : la lettre est bien placée. Rond jaune : elle est dans le mot, mais pas à la bonne place. Un seul joueur écrit, les autres l'aident à voix haute. La première équipe à deux manches gagne !",
-"regle_baratin_court": "Deux heures du matin : le baratineur ! Quatre d'entre vous reçoivent une histoire sur leur téléphone. Elle est vraie, ou elle est inventée. Racontez-la à votre façon, et les autres votent : vrai, ou baratin ?"
+"regle_baratin_court": "Deux heures du matin : le baratineur ! Quatre d'entre vous reçoivent une histoire sur leur téléphone. Elle est vraie, ou elle est inventée. Racontez-la à votre façon, et les autres votent : vrai, ou baratin ?",
+"regle_connais": "Deux heures du matin : tu me connais ? Je pose une question sur l'un d'entre vous. Par exemple : plutôt raclette, ou fondue ? Il répond en secret sur son téléphone, et les autres devinent sa réponse. Celui qui connaît bien sa famille gagne des points !",
+"regle_emojis": "Quatre heures du matin : les émojis mystère ! Des petits dessins s'affichent à l'écran. Avec votre partenaire, trouvez le film très connu qui se cache derrière, parmi quatre titres."
 }

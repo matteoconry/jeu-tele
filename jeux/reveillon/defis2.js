@@ -658,4 +658,148 @@
       };
     }
   });
+
+  // =====================================================================
+  // 2 h · Tu me connais ? (1 contre tous) : la personne visée répond en secret,
+  // les autres devinent sa réponse. 2 questions par personne (1 en version courte).
+  // =====================================================================
+  RF.definir('connais', {
+    nom: 'Tu me connais ?', emoji: '💞', format: 'tous',
+    regle: 'Une question sur l\'un d\'entre vous : « Plutôt raclette ou fondue ? ». Il répond en secret sur son téléphone, et les autres devinent sa réponse. Deux questions chacun.',
+    regleCourte: 'Une question sur l\'un d\'entre vous : « Plutôt raclette ou fondue ? ». Il répond en secret sur son téléphone, et les autres devinent sa réponse. Une question chacun.',
+    points: '50 points par bonne devinette, 25 pour la personne visée par joueur qui la connaît bien',
+    creer: function (R) {
+      var LETTRES = ['A', 'B', 'C', 'D'], DELAI = 25, PTS = 50, PTS_CIBLE = 25;
+      var parPersonne = R.court ? 1 : 2;
+      // Seules les vraies personnes sont visées (deviner un lutin-robot n'aurait aucun sens).
+      var cibles = R.melanger(R.sieges.filter(function (s) { return !R.estBot(s); }));
+      if (!cibles.length) cibles = R.sieges.slice(0, 1);
+      var tours = [];
+      for (var r = 0; r < parPersonne; r++) cibles.forEach(function (s) { tours.push(s); });
+      var qs = R.piocher('connais', R.K.connais, tours.length, function (q) { return q[0]; });
+      var k = -1, q = null, cible = null, rep = null, devine = {}, phase = 'attente', tFin = 0, tReveal = 0, gen = 0;
+      function choix() { return q.slice(1); }
+      function boutons() { return choix().map(function (c, i) { return { id: 'c' + i, label: LETTRES[i] + '. ' + c }; }); }
+      function suivant() {
+        k++;
+        if (k >= tours.length) { R.fin(); return; }
+        cible = tours[k]; q = qs[k]; rep = null; devine = {}; phase = 'q'; tFin = R.t + DELAI; gen++;
+        R.son('cloche');
+        R.sieges.forEach(function (s) {
+          if (s === cible) R.ui(s, { emoji: '🤫', titre: 'Question sur toi !', texte: q[0] + ' Réponds en secret, les autres vont deviner.', boutons: boutons(), disposition: choix().length > 2 ? 'grille' : undefined });
+          else R.ui(s, { emoji: '🤔', titre: 'Que va répondre ' + cible.nom + ' ?', texte: q[0], boutons: boutons(), disposition: choix().length > 2 ? 'grille' : undefined });
+          if (R.estBot(s)) {
+            var g = gen;
+            R.apres(R.hasard(3, 12), function () { if (g === gen && phase === 'q') repondre(s, Math.floor(Math.random() * choix().length)); });
+          }
+        });
+        var g2 = gen;
+        R.apres(DELAI, function () { if (g2 === gen) reveler(); });
+      }
+      function repondre(s, i) {
+        if (phase !== 'q' || i < 0 || i >= choix().length) return;
+        if (s === cible) {
+          if (rep !== null) return;
+          rep = i; R.son('toc');
+          R.attente(s, '🔒', 'Réponse : ' + choix()[i], 'Les autres essaient de deviner…');
+        } else {
+          if (devine[s.i] !== undefined) return;
+          devine[s.i] = i; R.son('toc');
+          R.attente(s, '🔒', 'Tu as dit : ' + choix()[i], 'Réponse à la télé dans un instant…');
+        }
+        var tous = rep !== null && R.sieges.every(function (o) { return o === cible || devine[o.i] !== undefined; });
+        if (tous) { var g = gen; R.apres(1, function () { if (g === gen) reveler(); }); }
+      }
+      function reveler() {
+        if (phase !== 'q') return;
+        phase = 'r'; tReveal = R.t; gen++;
+        var bons = 0;
+        R.sieges.forEach(function (s) {
+          if (s === cible) return;
+          var ok = rep !== null && devine[s.i] === rep;
+          if (ok) { bons++; R.gagner(s, PTS); }
+          R.ui(s, { emoji: ok ? '🎉' : (rep === null ? '🤷' : '😬'), titre: ok ? 'Bien vu ! +' + PTS : (rep === null ? cible.nom + ' n\'a pas répondu' : 'Raté…'),
+            texte: rep === null ? 'Pas de points pour cette question.' : cible.nom + ' a répondu : ' + choix()[rep] + '.' });
+        });
+        if (bons) R.gagner(cible, bons * PTS_CIBLE);
+        R.ui(cible, { emoji: bons ? '💞' : '🙈', titre: bons ? bons + ' te connai' + (bons > 1 ? 'ssent' : 't') + ' bien ! +' + bons * PTS_CIBLE : 'Personne n\'a deviné !', texte: rep === null ? 'Tu n\'as pas répondu à temps.' : 'Ta réponse : ' + choix()[rep] + '.' });
+        R.son(bons ? 'bon' : 'faux');
+        R.apres(6.5, suivant);
+      }
+      return {
+        demarrer: function () { R.apres(0.5, suivant); },
+        message: function (s, m) {
+          if (m.t !== 'choix') return;
+          var x = /^c(\d)$/.exec(m.id); if (x) repondre(s, +x[1]);
+        },
+        etatSiege: function (s) {
+          if (phase !== 'q') return s === cible ? '🎯' : null;
+          if (s === cible) return rep !== null ? '🔒' : '🎯';
+          return devine[s.i] !== undefined ? '✓' : '…';
+        },
+        sousTitre: function () { return k >= 0 && k < tours.length ? 'Question ' + (k + 1) + ' / ' + tours.length : '1 contre tous'; },
+        etat: function () { return { k: k, phase: phase, rep: rep, devine: devine, cible: cible && cible.i, n: tours.length }; },
+        dessiner: function (c, t) {
+          if (!q) return;
+          var reste = Math.max(0, tFin - R.t);
+          D.pion(c, 300, 330, 110, cible.couleur, cible.nom.charAt(0).toUpperCase(), { robot: R.estBot(cible), bonnet: true });
+          D.texte(c, R.nomCourt(cible, 14), 300, 500, 50, '#fff', { poids: 700, max: 440 });
+          D.texte(c, phase === 'q' ? (rep !== null ? '🔒 a répondu' : '🤫 réfléchit…') : '', 300, 560, 32, D.OR);
+          D.panneau(c, 560, 150, 1200, 250, { titre: 'Tu connais ' + R.nomCourt(cible, 14) + ' ?', tailleTitre: 32 });
+          D.paragraphe(c, q[0], 1160, 300, 1100, 52, '#fff', { centre: true, maxLignes: 2 });
+          if (phase === 'q') D.chrono(c, 300, 700, 80, reste / DELAI, Math.ceil(reste));
+          var n = choix().length, cols = n > 2 ? 2 : 2, lignes = Math.ceil(n / cols);
+          choix().forEach(function (ch, i) {
+            var col = i % cols, lig = Math.floor(i / cols), w = 590, h = lignes > 1 ? 130 : 190;
+            var x = 560 + col * 610, y = 440 + lig * (h + 20);
+            var bonne = phase === 'r' && i === rep, autre = phase === 'r' && i !== rep;
+            D.rr(c, x, y, w, h, 24);
+            c.fillStyle = bonne ? 'rgba(46,194,126,.85)' : autre ? 'rgba(20,30,60,.6)' : 'rgba(22,38,86,.92)'; c.fill();
+            c.lineWidth = 4; c.strokeStyle = bonne ? '#b7ffd8' : 'rgba(246,196,83,.7)'; c.stroke();
+            c.fillStyle = D.OR; c.beginPath(); c.arc(x + 56, y + h / 2, 34, 0, 7); c.fill();
+            D.texte(c, LETTRES[i], x + 56, y + h / 2 + 2, 40, '#3a2400', { poids: 700, ombre: false });
+            D.texte(c, ch, x + 104, y + (phase === 'r' ? h / 2 - 18 : h / 2), 38, autre ? 'rgba(255,255,255,.5)' : '#fff', { align: 'left', max: w - 130 });
+            if (phase === 'r') {
+              var px = x + 120;
+              R.sieges.forEach(function (s) {
+                if (s === cible || devine[s.i] !== i) return;
+                D.pion(c, px, y + h / 2 + 30, 20, s.couleur, s.nom.charAt(0).toUpperCase(), { robot: R.estBot(s) }); px += 50;
+              });
+            }
+          });
+          if (phase === 'r' && rep === null) D.texte(c, R.nomCourt(cible, 14) + ' n\'a pas répondu à temps !', 1160, 960, 40, '#ff8fa3', { poids: 700 });
+        }
+      };
+    }
+  });
+
+  // =====================================================================
+  // 4 h · Émojis mystère (3 duos) : quel film se cache derrière ces émojis ?
+  // =====================================================================
+  RF.definir('emojis', {
+    nom: 'Émojis mystère', emoji: '🎬', format: 'duos',
+    regle: 'Des émojis s\'affichent : quel film très connu se cache derrière ? Le duo se concerte et touche le bon titre parmi 4.',
+    points: '50 points chacun par bonne réponse',
+    creer: function (R) {
+      var F = R.K.emojis;
+      var films = R.piocher('emojis', F, R.court ? 6 : 10, function (f) { return f[0]; });
+      return RF.questionEquipes(R, {
+        n: films.length, delai: 30, points: 50, pBot: 0.65, emoji: '🎬', titreTel: 'Film',
+        texteTel: function (q) { return q.emojis + '  Quel est ce film ?'; },
+        obtenir: function (k) {
+          var f = films[k];
+          var autres = R.melanger(F.filter(function (x) { return x[0] !== f[0]; })).slice(0, 3).map(function (x) { return x[0]; });
+          var ch = R.melanger([f[0]].concat(autres));
+          return { texte: 'Quel est ce film ?', choix: ch, bonne: ch.indexOf(f[0]), info: f[2], emojis: f[1] };
+        },
+        dessinerCentre: function (c, q, phase, t, el) {
+          var e = Math.min(1, el / 0.6), b = phase === 'q' ? 1 + Math.sin(t * 2.4) * 0.03 : 1;
+          c.save(); c.translate(900, 290); c.scale(e * b, e * b);
+          D.texte(c, q.emojis, 0, 0, 130, '#fff', { ombre: false });
+          c.restore();
+          if (phase !== 'q') D.texte(c, q.choix[q.bonne] + ' (' + q.info + ')', 900, 405, 40, '#80ed99', { poids: 700, max: 1300 });
+        }
+      });
+    }
+  });
 })();
