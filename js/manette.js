@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 24; // doit être égal à VERSION dans js/console.js
+  var VERSION = 25; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -872,6 +872,11 @@
     var premiere = $('perso').querySelector('.pastille-c'); if (premiere) premiere.classList.add('active');
     redessiner();
   }
+
+  // Plein écran de la télé (la télé bascule, ou demande un appui sur OK si son navigateur refuse).
+  function demanderPleinEcranTele() { envoyer({ t: 'pleinEcran' }); vibrer(20); }
+  $('pleinEcranTele').onclick = demanderPleinEcranTele;
+  $('pleinEcranTeleJeu').onclick = demanderPleinEcranTele;
 
   $('boutonMenu').onclick = function () {
     if (dernierEcran && dernierEcran.perso && !confirm('Quitter la partie et revenir au menu ?')) return;

@@ -12,7 +12,7 @@
 var Console = (function () {
   'use strict';
   // À augmenter à chaque mise en ligne qui touche la manette : un téléphone avec une autre version se recharge tout seul.
-  var VERSION = 24;
+  var VERSION = 25;
 
   var COULEURS = ['#ff6b35', '#4ecdc4', '#ffd166', '#c77dff', '#80ed99', '#ff8fab', '#4895ef', '#e9edc9'];
   var PREFIXE = 'jeutele-mc-';
@@ -192,6 +192,9 @@ var Console = (function () {
         return;
       case 'menu':
         if (jeuEnCours) { toast(j.nom + ' revient au menu'); retourMenu(); }
+        return;
+      case 'pleinEcran':
+        pleinEcranDepuisTelephone(j);
         return;
     }
     if (jeuEnCours && jeuEnCours.inst.message) jeuEnCours.inst.message(j, m);
@@ -376,6 +379,45 @@ var Console = (function () {
   }
   document.addEventListener('fullscreenchange', majBoutonPleinEcran);
   document.addEventListener('webkitfullscreenchange', majBoutonPleinEcran);
+
+  // Bouton « Plein écran télé » de la manette. Sortir du plein écran marche toujours ; pour y entrer,
+  // le navigateur de la télé exige souvent un appui sur la télé elle-même : on essaie, et si c'est refusé
+  // on affiche en grand « Appuie sur OK » (le prochain OK de la télécommande bascule, voir plus bas).
+  var appelMinuteur = null;
+  function afficherAppelPleinEcran(nom) {
+    var el = $('appelPleinEcran');
+    if (!el) { el = document.createElement('div'); el.id = 'appelPleinEcran'; document.body.appendChild(el); }
+    el.innerHTML = '<div><div class="gros">⛶</div><b>Appuie sur OK</b> sur la télécommande<br>pour passer en plein écran' +
+      (nom ? '<div class="qui">demandé par ' + echapper(nom) + '</div>' : '') + '</div>';
+    el.className = 'visible';
+    clearTimeout(appelMinuteur);
+    appelMinuteur = setTimeout(cacherAppelPleinEcran, 12000);
+  }
+  function cacherAppelPleinEcran() {
+    clearTimeout(appelMinuteur);
+    var el = $('appelPleinEcran');
+    if (el) el.className = '';
+  }
+  function pleinEcranDepuisTelephone(j) {
+    var d = document;
+    if (estPleinEcran()) {
+      cacherAppelPleinEcran();
+      try { if (d.exitFullscreen) d.exitFullscreen(); else if (d.webkitExitFullscreen) d.webkitExitFullscreen(); } catch (e) {}
+      toast(j.nom + ' : sortie du plein écran');
+      return;
+    }
+    if (!pleinEcranPossible()) { toast('Plein écran : utilise le menu ☰ du navigateur'); return; }
+    var de = d.documentElement, refuse = false;
+    try {
+      var r = de.requestFullscreen ? de.requestFullscreen() : de.webkitRequestFullscreen();
+      if (r && r.catch) r.catch(function () { refuse = true; afficherAppelPleinEcran(j.nom); });
+    } catch (e) { refuse = true; }
+    // Certains navigateurs refusent sans le dire : on vérifie un peu plus tard.
+    setTimeout(function () { if (!estPleinEcran() && !refuse) afficherAppelPleinEcran(j.nom); }, 600);
+    if (refuse) afficherAppelPleinEcran(j.nom);
+  }
+  document.addEventListener('fullscreenchange', function () { if (estPleinEcran()) cacherAppelPleinEcran(); });
+  document.addEventListener('webkitfullscreenchange', function () { if (estPleinEcran()) cacherAppelPleinEcran(); });
   document.addEventListener('click', function () { if (!estPleinEcran() && pleinEcranPossible()) passerPleinEcran(); });
 
   // ---------- Télécommande Samsung / clavier ----------
