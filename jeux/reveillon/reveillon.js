@@ -16,8 +16,8 @@ var RF = (function () {
 
   var PROGRAMME = [
     { h: 20, id: 'grimaces' }, { h: 21, id: 'quiz' }, { h: 22, id: 'dessin' }, { h: 23, id: 'justeprix' },
-    { h: 24, id: 'perenoel' }, { h: 25, id: 'duels' }, { h: 26, id: 'baratin' }, { h: 27, id: 'mimes' },
-    { h: 28, id: 'blindtest' }, { h: 29, id: 'motus' }, { h: 30, id: 'sapin' }, { h: 31, id: 'cadeaux' }
+    { h: 24, id: 'perenoel' }, { h: 25, id: 'duels' }, { h: 26, id: 'connais' }, { h: 27, id: 'mimes' },
+    { h: 28, id: 'emojis' }, { h: 29, id: 'motus' }, { h: 30, id: 'sapin' }, { h: 31, id: 'cadeaux' }
   ];
   var FORMATS = {
     solo: { nom: 'Chacun pour soi', emoji: '👤' },
@@ -185,7 +185,7 @@ var RF = (function () {
         if (format === 'duos') {
           res = [[essai[0], essai[1]], [essai[2], essai[3]], [essai[4], essai[5]]];
           res.forEach(function (d) { if (sieges[d[0]].aide && sieges[d[1]].aide) ok = false; });
-          // Le blind test se joue avec d'autres duos que le quiz.
+          // Les émojis mystère se jouent avec d'autres duos que le quiz.
           if (ok && P.historiqueDuos && n < 250) res.forEach(function (d) { P.historiqueDuos.forEach(function (h) { if ((h[0] === d[0] && h[1] === d[1]) || (h[0] === d[1] && h[1] === d[0])) ok = false; }); });
         } else if (format === 'equipes') {
           res = [essai.slice(0, 3), essai.slice(3)];
