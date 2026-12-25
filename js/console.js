@@ -201,7 +201,7 @@ var Console = (function () {
 
   // ---------- Paramètres ----------
   var DESCR_PARAMS = {
-    maxJoueurs: { nom: 'Joueurs max', valeurs: [2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 30, 40] },
+    maxJoueurs: { nom: 'Joueurs max', valeurs: [2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 30, 40, 50, 60] },
     son: { nom: 'Son', valeurs: [true, false] },
     latence: { nom: 'Afficher la latence', valeurs: [true, false] }
   };
