@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Jeu télé – manette</title>
-<script>document.write('<link rel="stylesheet" href="css/manette.css?v=' + Date.now() + '">');</script>
+<script>document.write('<link rel="stylesheet" href="css/manette.css?v=' + Date.now() + '"><link rel="stylesheet" href="css/loto.css?v=' + Date.now() + '">');</script>
 </head>
 <body>
 <div id="haut">
@@ -56,7 +56,7 @@
 
 <script>
 // Toujours la dernière version (pas de cache) : sinon un téléphone peut garder un vieux code.
-(function () { var v = Date.now(); ['lib/peerjs.min.js', 'js/volant.js', 'js/lettres.js', 'js/fiche-manoir.js', 'js/indices.js', 'jeux/traque/perso.js', 'js/traque-tel.js', 'js/grimace-tel.js', 'js/manette.js'].forEach(function (f) { document.write('<script src="' + f + '?v=' + v + '"><\/script>'); }); })();
+(function () { var v = Date.now(); ['lib/peerjs.min.js', 'js/volant.js', 'js/lettres.js', 'js/fiche-manoir.js', 'js/indices.js', 'jeux/traque/perso.js', 'js/traque-tel.js', 'js/grimace-tel.js', 'js/loto-tel.js', 'js/manette.js'].forEach(function (f) { document.write('<script src="' + f + '?v=' + v + '"><\/script>'); }); })();
 </script>
 </body>
 </html>

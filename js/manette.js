@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 24; // doit être égal à VERSION dans js/console.js
+  var VERSION = 25; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -223,6 +223,11 @@
     }
     if (window.TraqueTel) TraqueTel.arreter();
     // Concours de grimaces (js/grimace-tel.js) : appareil photo frontal, aperçu, valider.
+    if (ui && ui.loto && window.LotoTel) {
+      $('perso').style.background = ui.fond || '';
+      if (!LotoTel.garder($('perso'), ui)) LotoTel.afficher($('perso'), ui, envoyer, vibrer);
+      return;
+    }
     if (ui && ui.photo && window.GrimaceTel) {
       $('perso').style.background = ui.fond || '';
       if (!GrimaceTel.garder($('perso'), ui)) GrimaceTel.afficher($('perso'), ui, envoyer, vibrer);
@@ -1011,7 +1016,7 @@
         if (dernierEcran && dernierEcran.ecran === 'jeu') afficher();
       } else if (m.t === 'ecran') {
         if (dernierEcran && dernierEcran.ecran === 'jeu' && m.ecran !== 'jeu') lacherTout();
-        if (m.ecran !== 'jeu') { dernierUI = null; persoRendu = undefined; if (window.Volant) Volant.arreter(); }
+        if (m.ecran !== 'jeu') { dernierUI = null; persoRendu = undefined; if (window.Volant) Volant.arreter(); $('boutonMenu').style.display = ''; }
         dernierEcran = m;
         afficher();
       } else if (m.t === 'plein') {
