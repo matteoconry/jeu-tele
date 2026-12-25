@@ -80,4 +80,11 @@ header .droite { display: flex; align-items: center; gap: 1.5vw; }
 #pleinEcran { font: inherit; font-size: 1.3vw; font-weight: 700; color: #000; background: #ffd166; border: 0;
   border-radius: .8vw; padding: 1vh 1.4vw; cursor: pointer; animation: clignote 1.6s ease-in-out infinite; }
 #pleinEcran.cache { display: none; }
+#appelPleinEcran { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.55); pointer-events: none; }
+#appelPleinEcran.visible { display: flex; }
+#appelPleinEcran > div { background: #ffd166; color: #000; border-radius: 2vw; padding: 4vh 5vw; text-align: center;
+  font-size: 3vw; line-height: 1.35; box-shadow: 0 1vw 4vw rgba(0,0,0,.5); animation: clignote 1.6s ease-in-out infinite; }
+#appelPleinEcran .gros { font-size: 6vw; line-height: 1; margin-bottom: 1vh; }
+#appelPleinEcran .qui { font-size: 1.6vw; opacity: .7; margin-top: 1.5vh; }
 @keyframes clignote { 50% { box-shadow: 0 0 0 .5vw rgba(255,209,102,.35); } }

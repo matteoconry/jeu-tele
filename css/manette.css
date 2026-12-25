@@ -53,6 +53,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #ecranJeu { touch-action: none; }
 #barreHaut { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
 #nomJeu { font-size: 15px; opacity: .85; }
+#pleinEcranTele { margin: 0 12px 14px; padding: 12px; border-radius: 12px; background: #22363f; font-size: 15px; }
+.boutonsHaut { display: flex; gap: 8px; }
+#pleinEcranTeleJeu { padding: 8px 12px; border-radius: 10px; background: #22363f; font-size: 15px; }
 #boutonMenu { padding: 8px 14px; border-radius: 10px; background: #22363f; font-size: 15px; }
 #zone { position: absolute; top: 52px; bottom: 0; left: 0; right: 0;
   display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 20px; padding: 10px; }
