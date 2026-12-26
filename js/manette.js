@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 26; // doit être égal à VERSION dans js/console.js
+  var VERSION = 28; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -93,8 +93,13 @@
     $('ongletJeux').className = 'onglet' + (onglet === 'jeux' ? ' visible' : '');
     $('ongletParams').className = 'onglet' + (onglet === 'params' ? ' visible' : '');
 
-    var h = '';
-    (e.jeux || []).forEach(function (g) {
+    var h = '', separe = false, nbJ = (e.joueurs || []).length;
+    (e.jeux || []).forEach(function (g, i) {
+      // La télé envoie les jeux jouables d'abord : un intertitre sépare les autres.
+      if (!g.jouable && !separe && i > 0) {
+        separe = true;
+        h += '<div class="intertitre">Pas jouables à ' + nbJ + ' joueur' + (nbJ > 1 ? 's' : '') + '</div>';
+      }
       h += '<button class="carteJeu' + (g.jouable ? '' : ' indispo') + '" data-jeu="' + echapper(g.id) + '">' +
         '<span class="emoji">' + g.emoji + '</span><span><div class="titre">' + echapper(g.nom) + '</div>' +
         '<div class="desc">' + echapper(g.description) + '</div>' +
@@ -116,8 +121,10 @@
     $('ongletParams').innerHTML = h;
 
     h = '';
-    (e.joueurs || []).forEach(function (j) { h += '<span style="background:' + j.couleur + '">' + echapper(j.nom) + '</span>'; });
-    $('presents').innerHTML = h ? 'Connectés : ' + h : '';
+    // Une seule ligne qui défile de côté : avec 40 ou 60 téléphones, la liste ne mange plus l'écran.
+    var js = e.joueurs || [];
+    js.forEach(function (j) { h += '<span style="background:' + j.couleur + '">' + echapper(j.nom) + '</span>'; });
+    $('presents').innerHTML = h ? '<b>👥 ' + js.length + '</b>' + h : '';
   }
   $('ongletJeux').addEventListener('click', function (e) {
     var el = e.target.closest('[data-jeu]');

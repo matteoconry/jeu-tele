@@ -18,7 +18,10 @@
   <header>
     <div class="logo"><span class="manette">🎮</span><span><span class="l1">Jeu</span> <span class="l2">télé</span></span></div>
     <div class="droite">
-      <div id="etat">Connexion au serveur…</div>
+      <div class="infos">
+        <div id="etat">Connexion au serveur…</div>
+        <div id="params" title="Modifiables depuis l'onglet ⚙️ des téléphones"></div>
+      </div>
       <button id="pleinEcran">⛶ Plein écran</button>
     </div>
   </header>
@@ -26,28 +29,26 @@
   <main>
     <section id="colonneGauche">
       <div class="carte" id="carteQR">
-        <h2>Rejoindre</h2>
         <div id="qr">…</div>
-        <div id="salle">-----</div>
-        <div class="petit" id="lien"></div>
+        <div class="texteQR">
+          <h2>Rejoindre</h2>
+          <div class="petit">Scanne le QR code avec l'appareil photo de ton téléphone.</div>
+          <div id="salle">-----</div>
+          <div class="petit" id="lien"></div>
+        </div>
       </div>
-      <div class="carte">
-        <h2>Joueurs <span id="compteJoueurs"></span></h2>
+      <div class="carte" id="carteJoueurs">
+        <h2>Joueurs <span id="compteJoueurs"></span> <span id="placesLibres"></span></h2>
         <div id="listeJoueurs"></div>
       </div>
     </section>
 
     <section id="colonneDroite">
       <div class="carte" id="carteCatalogue">
-        <h2>Catalogue</h2>
-        <div id="catalogue"></div>
+        <h2>Catalogue <span id="nbJeux"></span></h2>
+        <div id="cadreCatalogue"><div id="catalogue"></div><div id="suite">▼ encore des jeux plus bas</div></div>
         <div id="detail"></div>
-        <div class="aide">Choisis un jeu sur ton téléphone (ou avec les flèches de la télécommande puis OK).</div>
-      </div>
-      <div class="carte" id="carteParams">
-        <h2>Paramètres</h2>
-        <div id="params"></div>
-        <div class="aide">Modifiables depuis l'onglet ⚙️ des téléphones.</div>
+        <div class="aide">Choisis un jeu sur ton téléphone (ou avec les flèches de la télécommande puis OK). Réglages : onglet ⚙️ des téléphones.</div>
       </div>
     </section>
   </main>
