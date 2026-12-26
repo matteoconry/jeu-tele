@@ -386,3 +386,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .gr-bonnet::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: #fff; border-radius: 12px; }
 .gr-boutons { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .gr-fichier { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+/* Le Fort des Brumes : grille 3 × 3 (cave aux rats, salle du trésor) */
+.perso-boutons.neuf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.perso-boutons.neuf .perso-bouton { min-height: 19vh; font-size: 44px; padding: 4px; border-radius: 20px; }
+.perso-boutons.trois.gros .perso-bouton { min-height: 40vh; font-size: 46px; }

@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 25; // doit être égal à VERSION dans js/console.js
+  var VERSION = 26; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1021,6 +1021,9 @@
         afficher();
       } else if (m.t === 'plein') {
         refuse = true;
+        // On ferme nous-mêmes : la fermeture côté télé n'arrive pas toujours, et un canal resté « ouvert » bloquerait le nouvel essai.
+        try { c.close(); } catch (e) {}
+        if (conn === c) conn = null;
         message('La partie est complète (' + m.max + ' joueurs max). On peut augmenter la limite dans les réglages. Nouvel essai dans quelques secondes…');
         // On réessaie : une place peut se libérer (téléphone parti, limite augmentée).
         clearTimeout(minuterieReco);
