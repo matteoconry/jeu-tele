@@ -12,7 +12,7 @@
 var Console = (function () {
   'use strict';
   // À augmenter à chaque mise en ligne qui touche la manette : un téléphone avec une autre version se recharge tout seul.
-  var VERSION = 27;
+  var VERSION = 29;
 
   var COULEURS = ['#ff6b35', '#4ecdc4', '#ffd166', '#c77dff', '#80ed99', '#ff8fab', '#4895ef', '#e9edc9'];
   var PREFIXE = 'jeutele-mc-';
@@ -23,7 +23,7 @@ var Console = (function () {
   var joueurs = [];       // index = numéro - 1 ; {numero, idTel, conn, nom, couleur, ping}
   var params = { maxJoueurs: 2, son: true, latence: true };
   var jeuEnCours = null;  // {def, inst}
-  var selection = 0;      // jeu surligné dans le catalogue
+  var selectionId = null; // jeu surligné dans le catalogue (par id : l'ordre change avec le nombre de joueurs)
   var peer = null, code = null, tentatives = 0, urlManette = '';
 
   try {
@@ -232,6 +232,9 @@ var Console = (function () {
         min: d.min, max: d.max, jouable: ok,
         raison: !d.dispo ? 'Bientôt' : (n < d.min ? 'Il faut ' + d.min + ' joueur' + (d.min > 1 ? 's' : '') : n > d.max ? d.max + ' joueur' + (d.max > 1 ? 's' : '') + ' maximum' : '')
       };
+    }).map(function (g, i) { g.rang = i; return g; }).sort(function (a, b) {
+      // Les jeux jouables avec le nombre de joueurs actuel d'abord (même ordre que le catalogue), les autres après.
+      return (a.jouable === b.jouable) ? a.rang - b.rang : (a.jouable ? -1 : 1);
     });
   }
 
@@ -307,22 +310,56 @@ var Console = (function () {
     return connectes().map(function (j) { return { numero: j.numero, nom: j.nom, couleur: j.couleur }; });
   }
 
+  // Liste des joueurs à gauche : de plus en plus serrée selon le nombre (1 colonne → 4 colonnes),
+  // et si ça ne tient toujours pas, les derniers sont résumés en « +N ».
+  var DENSITES = ['d1', 'd2', 'd3', 'd4'];
   function majJoueurs() {
-    var h = '';
+    var liste = $('listeJoueurs');
+    var presents = [], vides = 0, i, j;
     var places = Math.max(params.maxJoueurs, joueurs.length);
-    for (var i = 0; i < places; i++) {
-      var j = joueurs[i];
-      if (j) {
-        var info = j.conn ? (params.latence && j.ping !== null ? j.ping + ' ms' : 'connecté') : 'déconnecté';
-        h += '<div class="joueur' + (j.conn ? '' : ' parti') + '"><span class="pastille" style="background:' + j.couleur + '">' +
-          j.numero + '</span><span class="nom">' + echapper(j.nom) + '</span><span class="info" data-ping="' + j.numero + '">' + info + '</span></div>';
-      } else if (i < params.maxJoueurs) {
-        h += '<div class="joueur vide"><span class="pastille" style="background:#555">' + (i + 1) +
-          '</span><span class="nom">En attente…</span></div>';
+    for (i = 0; i < places; i++) {
+      j = joueurs[i];
+      if (j) presents.push(j);
+      else if (i < params.maxJoueurs) vides++;
+    }
+    // Jusqu'à 8 places, on montre chaque place libre ; au-delà, juste le nombre de places libres.
+    var montrerVides = params.maxJoueurs <= 8;
+    function ligne(j) {
+      var info = j.conn ? (params.latence && j.ping !== null ? j.ping + ' ms' : 'connecté') : 'déconnecté';
+      return '<div class="joueur' + (j.conn ? '' : ' parti') + '"><span class="pastille" style="background:' + j.couleur + '">' +
+        j.numero + '</span><span class="nom">' + echapper(j.nom) + '</span><span class="info" data-ping="' + j.numero + '">' + info + '</span></div>';
+    }
+    function rendre(nb) {
+      var h = '';
+      if (montrerVides) {
+        for (i = 0; i < places; i++) {
+          j = joueurs[i];
+          if (j) h += ligne(j);
+          else if (i < params.maxJoueurs) h += '<div class="joueur vide"><span class="pastille" style="background:#555">' + (i + 1) +
+            '</span><span class="nom">En attente…</span></div>';
+        }
+      } else {
+        for (i = 0; i < Math.min(nb, presents.length); i++) h += ligne(presents[i]);
+        if (nb < presents.length) h += '<div class="joueur plus"><span class="nom">+ ' + (presents.length - nb) + ' autre' + (presents.length - nb > 1 ? 's' : '') + '</span></div>';
+        if (!presents.length) h += '<div class="joueur vide"><span class="pastille" style="background:#555">?</span><span class="nom">En attente…</span></div>';
+      }
+      liste.innerHTML = h;
+    }
+    // On part de la présentation la plus grande et on resserre tant que ça déborde.
+    var nbLignes = montrerVides ? places : presents.length;
+    var d = nbLignes <= 4 ? 0 : 1;
+    var nb = presents.length;
+    rendre(nb);
+    liste.className = DENSITES[d];
+    // Le menu est caché pendant un jeu : on ne peut pas mesurer, on refera au retour.
+    if (liste.clientHeight) {
+      while (liste.scrollHeight > liste.clientHeight + 1 && d < DENSITES.length - 1) liste.className = DENSITES[++d];
+      while (!montrerVides && liste.scrollHeight > liste.clientHeight + 1 && nb > 0) {
+        nb = Math.max(0, nb - (DENSITES[d] === 'd4' ? 4 : 2));
+        rendre(nb);
       }
     }
-    $('listeJoueurs').innerHTML = h;
-    $('listeJoueurs').className = places > 4 ? 'compact' : ''; // 5 à 8 joueurs : sur deux colonnes
+    $('placesLibres').textContent = !montrerVides && vides > 0 ? vides + ' place' + (vides > 1 ? 's' : '') + ' libre' + (vides > 1 ? 's' : '') : '';
   }
   function majJoueursLegers() {
     // Mise à jour de la latence sans tout redessiner.
@@ -334,31 +371,84 @@ var Console = (function () {
     }
   }
 
+  var listeAffichee = [], selectionManuelle = false;
   function majCatalogue() {
-    var liste = jeuxPourTelephone();
-    if (selection >= liste.length) selection = 0;
-    var h = '';
-    for (var i = 0; i < liste.length; i++) {
+    var liste = listeAffichee = jeuxPourTelephone();
+    var idx = -1, i;
+    for (i = 0; i < liste.length; i++) if (liste[i].id === selectionId) idx = i;
+    // Tant que personne n'a bougé la sélection à la télécommande, on surligne le premier jeu jouable.
+    if ((idx === -1 || !selectionManuelle) && liste.length) { idx = 0; selectionId = liste[0].id; }
+    var n = connectes().length, h = '', separe = false;
+    for (i = 0; i < liste.length; i++) {
       var g = liste[i];
+      if (!g.jouable && !separe && i > 0) {
+        separe = true;
+        h += '<div class="separateur">Pas jouables à ' + n + ' joueur' + (n > 1 ? 's' : '') + '</div>';
+      }
       var img = g.vignette ? ' style="background-image:url(' + g.vignette + ')">' : ' style="background:' + (g.fond || 'linear-gradient(135deg,#3a3f9e,#7a2e6e)') + '">' + g.emoji;
-      h += '<div class="jeu' + (i === selection ? ' choisi' : '') + (g.jouable ? '' : ' indispo') + '">' +
+      h += '<div class="jeu' + (i === idx ? ' choisi' : '') + (g.jouable ? '' : ' indispo') + '" data-i="' + i + '">' +
         '<div class="image"' + img + '</div><div class="bas"><div class="titre">' + echapper(g.nom) + '</div>' +
-        '<div class="joueurs">' + (g.raison ? echapper(g.raison) : (g.min === g.max ? g.min : g.min + ' à ' + g.max) + ' joueurs') + '</div></div></div>';
+        '<div class="joueurs">' + (g.raison ? echapper(g.raison.replace(' joueurs maximum', ' joueurs max.')) : (g.min === g.max ? g.min : g.min + ' à ' + g.max) + ' joueurs') + '</div></div></div>';
     }
     $('catalogue').innerHTML = h;
-    var choisi = liste[selection];
+    $('nbJeux').textContent = '(' + liste.length + ' jeux)';
+    var choisi = liste[idx];
     $('detail').innerHTML = choisi ? '<b>' + choisi.emoji + ' ' + echapper(choisi.nom) + '</b> · ' + echapper(choisi.description) : '';
+    voirSelection();
+  }
+  // Fait défiler le catalogue pour que le jeu surligné soit visible (sans scrollIntoView, mal géré par les vieux navigateurs de télé).
+  function voirSelection() {
+    var cat = $('catalogue'), el = cat.querySelector('.jeu.choisi');
+    if (!el || !cat.clientHeight) return;
+    var marge = cat.clientHeight * 0.08;
+    var haut = el.offsetTop - cat.offsetTop, bas = haut + el.offsetHeight;
+    if (haut - marge < cat.scrollTop) cat.scrollTop = Math.max(0, haut - marge);
+    else if (bas + marge > cat.scrollTop + cat.clientHeight) cat.scrollTop = bas + marge - cat.clientHeight;
+    majFlecheBas();
+  }
+  function majFlecheBas() {
+    var cat = $('catalogue');
+    $('carteCatalogue').className = 'carte' + (cat.scrollTop + cat.clientHeight < cat.scrollHeight - 4 ? ' suite' : '');
+  }
+  // Flèches de la télécommande : gauche/droite dans l'ordre, haut/bas vers le jeu le plus proche de la rangée voisine.
+  function deplacer(k) {
+    var tuiles = $('catalogue').querySelectorAll('.jeu'), n = tuiles.length, i, cur = -1;
+    if (!n) return;
+    for (i = 0; i < n; i++) if (tuiles[i].className.indexOf('choisi') !== -1) cur = i;
+    if (cur === -1) cur = 0;
+    var cible = cur;
+    if (k === 37) cible = (cur + n - 1) % n;
+    else if (k === 39) cible = (cur + 1) % n;
+    else {
+      var t0 = tuiles[cur].offsetTop, x0 = tuiles[cur].offsetLeft, rang = null, best = -1, dx = 1e9;
+      for (i = 0; i < n; i++) {
+        var t = tuiles[i].offsetTop;
+        if (k === 38 ? t < t0 - 2 : t > t0 + 2) {
+          if (rang === null || (k === 38 ? t > rang + 2 : t < rang - 2)) { rang = t; best = -1; dx = 1e9; }
+          if (Math.abs(t - rang) <= 2 && Math.abs(tuiles[i].offsetLeft - x0) < dx) { dx = Math.abs(tuiles[i].offsetLeft - x0); best = i; }
+        }
+      }
+      if (best === -1) best = k === 38 ? n - 1 : 0; // tout en haut / tout en bas : on boucle
+      cible = best;
+    }
+    var g = listeAffichee[+tuiles[cible].getAttribute('data-i')];
+    if (g) { selectionId = g.id; selectionManuelle = true; }
+    majCatalogue();
   }
 
   function majParams() {
     var h = '';
-    for (var k in DESCR_PARAMS) h += '<div class="param">' + DESCR_PARAMS[k].nom + ' : <b>' + texteValeur(params[k]) + '</b></div>';
+    for (var k in DESCR_PARAMS) h += '<span class="param">' + DESCR_PARAMS[k].nom + ' : <b>' + texteValeur(params[k]) + '</b></span>';
     $('params').innerHTML = h;
   }
 
   function majMiniJoueurs() {
     var h = '';
-    connectes().forEach(function (j) { h += '<span style="background:' + j.couleur + '">' + echapper(j.nom) + '</span>'; });
+    var liste = connectes();
+    // Au-delà de 8 joueurs, les noms ne tiennent plus sur la barre : on en montre 6, puis « +N ».
+    var montres = liste.length > 8 ? liste.slice(0, 6) : liste;
+    montres.forEach(function (j) { h += '<span style="background:' + j.couleur + '">' + echapper(j.nom) + '</span>'; });
+    if (montres.length < liste.length) h += '<span class="plus">+' + (liste.length - montres.length) + '</span>';
     $('miniJoueurs').innerHTML = h;
   }
 
@@ -408,16 +498,9 @@ var Console = (function () {
       if (d.exitFullscreen) d.exitFullscreen(); else if (d.webkitExitFullscreen) d.webkitExitFullscreen();
       return;
     }
-    var n = jeux.length;
-    if (!n) return;
-    if (k === 37) selection = (selection + n - 1) % n;
-    else if (k === 39) selection = (selection + 1) % n;
-    else if (k === 38) selection = (selection + n - 5) % n;
-    else if (k === 40) selection = (selection + 5) % n;
-    else if (k === 13) { lancer(jeux[selection].id, null); return; }
-    else return;
-    e.preventDefault();
-    majCatalogue();
+    if (!jeux.length) return;
+    if (k >= 37 && k <= 40) { e.preventDefault(); deplacer(k); }
+    else if (k === 13) { if (selectionId) lancer(selectionId, null); }
   });
 
   // ---------- Salle PeerJS ----------
@@ -484,6 +567,10 @@ var Console = (function () {
       $('pleinEcran').style.animation = 'none';
     }
     window.addEventListener('resize', redim);
+    // Taille d'écran ou police qui change : on recalcule la densité de la liste des joueurs et le défilement.
+    window.addEventListener('resize', function () { if (!jeuEnCours) { majJoueurs(); voirSelection(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!jeuEnCours) { majJoueurs(); voirSelection(); } });
+    $('catalogue').addEventListener('scroll', majFlecheBas);
     redim();
     requestAnimationFrame(boucle);
     try { code = localStorage.getItem('jeutele-salle'); } catch (e) {}
