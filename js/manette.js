@@ -1,7 +1,7 @@
 /* Manette sur le téléphone : profil, menu (catalogue + réglages), pad en jeu. */
 (function () {
   'use strict';
-  var VERSION = 26; // doit être égal à VERSION dans js/console.js
+  var VERSION = 27; // doit être égal à VERSION dans js/console.js
 
   function $(id) { return document.getElementById(id); }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -228,6 +228,13 @@
       if (!LotoTel.garder($('perso'), ui)) LotoTel.afficher($('perso'), ui, envoyer, vibrer);
       return;
     }
+    // Trois Manches (js/manches-tel.js) : on garde le champ de saisie et la carte d'un écran à l'autre.
+    if (ui && ui.manches && window.MANCHES_TEL) {
+      $('perso').style.background = ui.fond || '';
+      if (!MANCHES_TEL.garder($('perso'), ui)) MANCHES_TEL.afficher($('perso'), ui, envoyer, vibrer);
+      return;
+    }
+    if (window.MANCHES_TEL) MANCHES_TEL.arreter();
     if (ui && ui.photo && window.GrimaceTel) {
       $('perso').style.background = ui.fond || '';
       if (!GrimaceTel.garder($('perso'), ui)) GrimaceTel.afficher($('perso'), ui, envoyer, vibrer);
