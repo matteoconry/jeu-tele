@@ -8,6 +8,17 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Télécommande** : flèches + OK pour choisir un jeu, Retour pour quitter un jeu.
 
 ## Jeux du catalogue
+- **Le Fort des Brumes** (2 à 12 joueurs, pensé pour 9, jeu d'aventure original) : deux équipes rivales, les Faucons 🦅 et les Dragons 🐉.
+  Chaque épreuve en duel oppose un champion de chaque équipe (chacun son tour) : le gagnant rapporte une clé 🗝️, les autres parient sur le vainqueur
+  (+1 s de trésor par bon pari) et encouragent leur champion. Les épreuves d'équipe font jouer tout le monde en même temps (moyenne de l'équipe) :
+  une clé et 2 indices 📜 au gagnant, 1 indice au perdant. 12 épreuves : la Herse (cadran), les Tonneaux (alterner gauche/droite), les Oubliettes
+  (labyrinthe dans le noir), les Runes (mémoire), l'Arbalète, la Cave aux rats, le Pont suspendu (équilibre), le Coffre du Geôlier (molette chaud/froid),
+  le Sablier caché, la Poulie (maintenir/lâcher), les Boulets de canon (esquive), la Paroi (escalade en couleurs). La Gargouille pose des énigmes
+  (la moitié de l'équipe doit trouver : +1 indice). Puis la salle du trésor (20 s + 5 s par clé, pièces à taper sur le téléphone, ×2 les 10 dernières secondes),
+  le mot de passe à trouver avec ses indices secrets (sinon la moitié du trésor reste au fort) et la pesée finale. L'équipe la plus petite voit son or
+  multiplié pour rester juste. Grande aventure (14 étapes, ≈ 20 min) ou courte (8 étapes, ≈ 12 min). Un robot tient une équipe vide.
+  Fichiers `jeux/fort/` : `contenu.js` (énigmes, mots de passe : facile à modifier), `dessin.js` (décor et sons synthétisés), `epreuves.js`, `fort.js`.
+  Hooks de test : `FORT_VITESSE`, `FORT_ROBOTS`, `FORT_EPREUVE` + `FORT_MODE`, `FORT_TRESOR`, `FortJeu.etat()`.
 - **Le Réveillon Fou** (1 à 6 joueurs, jeu de Noël original) : une longue soirée qui enchaîne 11 défis pendant qu'une pendule
   avance de 20 h à 7 h : concours de grimaces (photo prise avec le téléphone, qui sert ensuite d'avatar), grand quiz en duos, dessine et devine 3v3, juste prix (prix réels sourcés),
   passage du Père Noël à minuit (paquets bonus/malus), duels d'adresse avec paris, « Tu me connais ? » (chacun répond en secret, les autres devinent), mimes,

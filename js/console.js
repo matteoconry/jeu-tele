@@ -12,7 +12,7 @@
 var Console = (function () {
   'use strict';
   // À augmenter à chaque mise en ligne qui touche la manette : un téléphone avec une autre version se recharge tout seul.
-  var VERSION = 25;
+  var VERSION = 27;
 
   var COULEURS = ['#ff6b35', '#4ecdc4', '#ffd166', '#c77dff', '#80ed99', '#ff8fab', '#4895ef', '#e9edc9'];
   var PREFIXE = 'jeutele-mc-';
@@ -191,6 +191,8 @@ var Console = (function () {
         changerParam(m.cle, m.valeur, j);
         return;
       case 'menu':
+        // Un jeu peut réserver le retour au menu (ex. loto : seul l'animateur).
+        if (jeuEnCours && jeuEnCours.inst.menu && jeuEnCours.inst.menu(j) === false) return;
         if (jeuEnCours) { toast(j.nom + ' revient au menu'); retourMenu(); }
         return;
       case 'pleinEcran':
@@ -202,7 +204,7 @@ var Console = (function () {
 
   // ---------- Paramètres ----------
   var DESCR_PARAMS = {
-    maxJoueurs: { nom: 'Joueurs max', valeurs: [2, 3, 4, 5, 6, 7, 8] },
+    maxJoueurs: { nom: 'Joueurs max', valeurs: [2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 30, 40, 50, 60] },
     son: { nom: 'Son', valeurs: [true, false] },
     latence: { nom: 'Afficher la latence', valeurs: [true, false] }
   };
@@ -251,7 +253,7 @@ var Console = (function () {
     son(520, 0.1); setTimeout(function () { son(780, 0.18); }, 110);
 
     // D'abord dire aux téléphones qu'on passe en jeu, ensuite créer le jeu (qui peut déjà leur écrire).
-    jeuEnCours = { def: def, inst: {} };
+    jeuEnCours = { def: def, inst: {}, lanceur: parQui || null };
     diffuser(ecranJeu());
     jeuEnCours.inst = def.creer(api) || {};
     if (parQui) toast(parQui.nom + ' lance ' + def.nom);
@@ -285,8 +287,11 @@ var Console = (function () {
     son: son,
     toast: toast,
     quitter: retourMenu,
+    lanceur: function () { return jeuEnCours && jeuEnCours.lanceur; },
     params: function () { return params; },
-    reglerParam: function (cle, valeur) { changerParam(cle, valeur, null); }
+    reglerParam: function (cle, valeur) { changerParam(cle, valeur, null); },
+    lienManette: function () { return urlManette; },
+    salle: function () { return code; }
   };
 
   // ---------- Affichage du menu ----------
