@@ -18,48 +18,84 @@ header { display: flex; justify-content: space-between; align-items: center; mar
 .logo .l1 { color: #ffd166; } .logo .l2 { color: #4ecdc4; }
 #etat { font-size: 1.3vw; opacity: .9; }
 main { flex: 1; display: flex; gap: 2vw; min-height: 0; }
-#colonneGauche { width: 26vw; display: flex; flex-direction: column; gap: 2vh; }
-#colonneDroite { flex: 1; display: flex; flex-direction: column; gap: 2vh; min-width: 0; }
+#colonneGauche { width: 27vw; display: flex; flex-direction: column; gap: 2vh; min-height: 0; }
+#colonneDroite { flex: 1; display: flex; flex-direction: column; gap: 2vh; min-width: 0; min-height: 0; }
 .carte { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 1.2vw; padding: 1.4vw 1.6vw;
   box-shadow: 0 1vw 2.5vw rgba(0,0,0,.3); }
 .carte h2 { margin: 0 0 1.2vh; font-size: 1.6vw; font-weight: 600; opacity: .9; }
-#carteQR { text-align: center; }
-#qr { background: #fff; border-radius: .8vw; padding: .7vw; display: inline-block; }
-#qr img { display: block; width: 15vw; height: auto; image-rendering: pixelated; }
-#salle { font-size: 2.6vw; font-weight: 800; letter-spacing: .2em; margin-top: 1vh; }
-.petit { font-size: 1vw; opacity: .75; word-break: break-all; margin-top: .5vh; }
-.aide { font-size: 1vw; opacity: .6; margin-top: 1.2vh; }
+.carte h2 span { font-size: 1.1vw; font-weight: 500; opacity: .7; }
 
-#listeJoueurs { display: flex; flex-direction: column; gap: 1vh; }
-.joueur { display: flex; align-items: center; gap: .8vw; font-size: 1.5vw; padding: .6vh .6vw;
+/* Rejoindre : QR code à gauche, code de la salle à droite (prend peu de hauteur). */
+#carteQR { display: flex; align-items: center; gap: 1.2vw; flex: none; }
+#qr { background: #fff; border-radius: .8vw; padding: .6vw; flex: none; }
+#qr img { display: block; width: 11vw; height: auto; image-rendering: pixelated; }
+.texteQR { min-width: 0; }
+.texteQR .petit:not(#lien) { word-break: normal; }
+.texteQR h2 { margin-bottom: .6vh; }
+#salle { font-size: 2.6vw; font-weight: 800; letter-spacing: .18em; margin-top: .6vh; line-height: 1.1; }
+.petit { font-size: .9vw; opacity: .75; word-break: break-all; margin-top: .5vh; }
+.aide { font-size: .95vw; opacity: .6; margin-top: 1vh; }
+
+/* Joueurs : la carte prend toute la hauteur restante, la liste se resserre selon le nombre (d1 → d4). */
+#carteJoueurs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#placesLibres { margin-left: .4vw; }
+#listeJoueurs { flex: 1; min-height: 0; overflow: hidden; display: grid; align-content: start;
+  grid-template-columns: 1fr; gap: 1vh .6vw; grid-auto-rows: max-content; }
+.joueur { display: flex; align-items: center; gap: .8vw; font-size: 1.5vw; padding: .6vh .6vw; min-width: 0;
   border-radius: .6vw; background: rgba(255,255,255,.06); }
 .joueur .pastille { width: 2.2vw; height: 2.2vw; border-radius: .5vw; display: flex; align-items: center;
   justify-content: center; color: #000; font-weight: 800; font-size: 1.2vw; flex: none; }
-.joueur .nom { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.joueur .info { font-size: 1vw; opacity: .7; }
+.joueur .nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.joueur .info { font-size: 1vw; opacity: .7; flex: none; }
 .joueur.vide { opacity: .35; }
 .joueur.parti { opacity: .5; }
-#listeJoueurs.compact { display: grid; grid-template-columns: 1fr 1fr; gap: .8vh .6vw; }
-#listeJoueurs.compact .joueur { font-size: 1.15vw; gap: .5vw; padding: .5vh .4vw; }
-#listeJoueurs.compact .pastille { width: 1.7vw; height: 1.7vw; font-size: .95vw; }
-#listeJoueurs.compact .info { display: none; }
+.joueur.plus { justify-content: center; background: rgba(255,209,102,.15); color: #ffd166; font-weight: 600; }
+#listeJoueurs.d2 { grid-template-columns: 1fr 1fr; gap: .8vh .6vw; }
+#listeJoueurs.d2 .joueur { font-size: 1.15vw; gap: .5vw; padding: .5vh .4vw; }
+#listeJoueurs.d2 .pastille { width: 1.7vw; height: 1.7vw; font-size: .95vw; }
+#listeJoueurs.d2 .info { display: none; }
+#listeJoueurs.d3 { grid-template-columns: 1fr 1fr 1fr; gap: .6vh .4vw; }
+#listeJoueurs.d3 .joueur { font-size: .95vw; gap: .35vw; padding: .4vh .3vw; border-radius: .4vw; }
+#listeJoueurs.d3 .pastille { width: 1.35vw; height: 1.35vw; font-size: .75vw; border-radius: .35vw; }
+#listeJoueurs.d3 .info { display: none; }
+#listeJoueurs.d4 { grid-template-columns: 1fr 1fr 1fr 1fr; gap: .4vh .3vw; }
+#listeJoueurs.d4 .joueur { font-size: .8vw; gap: .25vw; padding: .3vh .25vw; border-radius: .3vw; }
+#listeJoueurs.d4 .pastille { width: 1.1vw; height: 1.1vw; font-size: .6vw; border-radius: .25vw; }
+#listeJoueurs.d4 .info { display: none; }
 
-#carteCatalogue { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-#catalogue { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1vw; align-content: start; }
-.jeu { position: relative; border-radius: 1vw; overflow: hidden; background: #262a55; border: .25vw solid transparent;
+/* Catalogue : grille qui défile toute seule pour suivre le jeu surligné. */
+#carteCatalogue { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+#catalogue { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1vw .9vw; align-content: start; grid-auto-rows: max-content;
+  padding: .7vw .5vw; margin: 0 -.5vw; scrollbar-width: none; }
+#catalogue::-webkit-scrollbar { display: none; }
+/* Petite étiquette en bas de la grille quand il reste des jeux plus bas. */
+#cadreCatalogue { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+#suite { position: absolute; left: 50%; bottom: .4vh; transform: translateX(-50%); padding: .4vh 1vw; border-radius: 1vw;
+  font-size: .95vw; font-weight: 600; color: #000; background: #ffd166; box-shadow: 0 .4vw 1.2vw rgba(0,0,0,.6);
+  pointer-events: none; opacity: 0; transition: opacity .2s; }
+#carteCatalogue.suite #suite { opacity: 1; }
+.separateur { grid-column: 1 / -1; font-size: 1.1vw; font-weight: 600; opacity: .7; padding: 1vh 0 0;
+  border-top: 1px solid rgba(255,255,255,.12); margin-top: .5vh; }
+.jeu { position: relative; border-radius: .9vw; overflow: hidden; background: #262a55; border: .22vw solid transparent;
   transition: transform .15s, border-color .15s, box-shadow .15s; }
-.jeu .image { aspect-ratio: 16 / 9; background-size: cover; background-position: center; display: flex; align-items: center;
-  justify-content: center; font-size: 3.4vw; }
-.jeu .bas { padding: .7vw .9vw .8vw; }
-.jeu .titre { font-size: 1.2vw; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jeu .joueurs { font-size: .95vw; opacity: .65; margin-top: .2vh; }
-.jeu.choisi { border-color: #ffd166; transform: scale(1.05); box-shadow: 0 0 0 .4vw rgba(255,209,102,.25), 0 1.2vw 2.5vw rgba(0,0,0,.5); z-index: 1; }
-.jeu.indispo { opacity: .45; }
-#detail { margin-top: auto; padding-top: 1.4vh; font-size: 1.3vw; min-height: 3.5vh; }
+.jeu .image { height: 5.6vw; background-size: cover; background-position: center; display: flex; align-items: center;
+  justify-content: center; font-size: 2.8vw; }
+.jeu .bas { padding: .5vw .7vw .6vw; }
+.jeu .titre { font-size: 1vw; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; height: 2.4em; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.jeu .joueurs { font-size: .8vw; opacity: .65; margin-top: .3vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jeu.choisi { border-color: #ffd166; transform: scale(1.06); box-shadow: 0 0 0 .35vw rgba(255,209,102,.25), 0 1.2vw 2.5vw rgba(0,0,0,.5); z-index: 1; }
+.jeu.indispo { opacity: .4; }
+.jeu.indispo.choisi { opacity: .8; }
+#detail { padding-top: 1.2vh; font-size: 1.2vw; line-height: 1.35; height: calc(2.7em + 1.2vh); overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; flex: none; }
 #detail b { color: #ffd166; font-weight: 600; }
 
-#params { display: flex; gap: 2vw; flex-wrap: wrap; font-size: 1.3vw; }
-#params .param b { color: #ffd166; }
+/* Réglages : rappel discret en haut à droite. */
+header .infos { text-align: right; }
+#params { display: flex; gap: 1.2vw; justify-content: flex-end; font-size: 1vw; opacity: .7; margin-top: .4vh; }
+#params .param b { color: #ffd166; font-weight: 600; }
 
 /* ---------- Barre en jeu ---------- */
 #barreJeu { position: absolute; left: 0; right: 0; top: 0; display: none; align-items: center; gap: 1.2vw;
@@ -69,7 +105,9 @@ main { flex: 1; display: flex; gap: 2vw; min-height: 0; }
 #miniQR img { display: block; width: 5vw; height: auto; image-rendering: pixelated; }
 #nomJeu { font-size: 1.6vw; font-weight: 700; }
 #miniJoueurs { margin-left: auto; display: flex; gap: .8vw; font-size: 1.2vw; }
-#miniJoueurs span { padding: .3vh .7vw; border-radius: .5vw; color: #000; font-weight: 700; }
+#miniJoueurs span { padding: .3vh .7vw; border-radius: .5vw; color: #000; font-weight: 700; white-space: nowrap;
+  max-width: 10vw; overflow: hidden; text-overflow: ellipsis; }
+#miniJoueurs span.plus { background: rgba(255,255,255,.85); }
 
 #toast { position: absolute; left: 50%; top: 11vh; transform: translateX(-50%); background: rgba(0,0,0,.75);
   padding: 1.2vh 2vw; border-radius: 1vw; font-size: 1.5vw; opacity: 0; transition: opacity .3s; pointer-events: none; }
