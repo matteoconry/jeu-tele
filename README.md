@@ -8,6 +8,15 @@ Une petite « console » de jeux pour la télé, avec les téléphones comme man
 - **Télécommande** : flèches + OK pour choisir un jeu, Retour pour quitter un jeu.
 
 ## Jeux du catalogue
+- **Trois Manches** (2 à 16 téléphones, jeu d'équipes original pour les grandes tablées) : un même paquet de cartes joué trois fois.
+  Manche 1 « Raconte » (autant de mots qu'on veut, impossible de passer), manche 2 « Un seul mot » (une seule proposition, on peut passer),
+  manche 3 « Mime » (mimes et bruitages). Chaque équipe joue à son tour : l'orateur voit la carte sur son téléphone et fait deviner un maximum
+  de cartes avant la fin du sablier ; les adversaires voient la carte pour surveiller (bouton 🚫 Faute : la carte retourne dans la pile).
+  Ceux qui devinent n'ont pas besoin de téléphone. À la fin du sablier, l'orateur dit si la dernière carte a été trouvée juste à temps.
+  2 à 4 équipes (Renards 🦊, Hiboux 🦉, Loups 🐺, Ours 🐻), 20 à 60 cartes, 30 à 90 s par tour, cartes du jeu (623, sans répétition
+  d'une partie à l'autre), écrites par les joueurs, ou moitié-moitié. Le premier téléphone est le meneur (réglages, suite, passer un tour).
+  Fichiers : `jeux/manches/cartes.js` (cartes, faciles à enrichir), `jeux/manches/manches.js` (télé), `js/manches-tel.js` (téléphone).
+  Hooks de test : `MANCHES_VITESSE`, `MANCHES_DUREE`, `MANCHES_NB`, `MANCHES_MANCHE`, `MANCHES_ETAT()`.
 - **Le Fort des Brumes** (2 à 12 joueurs, pensé pour 9, jeu d'aventure original) : deux équipes rivales, les Faucons 🦅 et les Dragons 🐉.
   Chaque épreuve en duel oppose un champion de chaque équipe (chacun son tour) : le gagnant rapporte une clé 🗝️, les autres parient sur le vainqueur
   (+1 s de trésor par bon pari) et encouragent leur champion. Les épreuves d'équipe font jouer tout le monde en même temps (moyenne de l'équipe) :
